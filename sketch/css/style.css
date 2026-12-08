@@ -1,0 +1,263 @@
+/* =========================================================
+   MO 繪畫寫生工作坊 — 網站樣式
+   設計規範說明請見 DESIGN.md（顏色、字體、元件的使用規則）
+   修改顏色或字體：只改下方「1. Design tokens」即可全站套用
+   ========================================================= */
+
+/* ---------- 1. Design tokens ---------- */
+:root{
+  color-scheme:light;
+
+  /* 顏色：來自 IG 平拍畫面 —— 紙、墨、深青綠底、金框 */
+  --paper:#f5f0e6;      /* 頁面底色：水彩紙 */
+  --sand:#efe7d8;       /* 次要區塊底色（近期課程） */
+  --card:#fffdf8;       /* 卡片、郵票紙面 */
+  --ink:#1f2120;        /* 主要文字：代針筆墨色 */
+  --ink-soft:#3b3c38;   /* 長段落文字 */
+  --mute:#6b6a64;       /* 輔助文字 */
+  --line:#e4dccb;       /* 分隔線、卡片框 */
+  --teal:#1e4d4a;       /* 品牌主色：深青綠 */
+  --teal-dark:#163b39;  /* 導覽列、頁尾、報名區 */
+  --teal-glow:#24605c;  /* 主視覺光暈 */
+  --gold:#b48a3c;       /* 強調色：金框（按鈕、價格、小標） */
+  --gold-dark:#9c7630;  /* 金色按鈕 hover */
+  --gold-light:#d8b66a; /* 深色底上的金色文字 */
+  --on-dark:#f5f0e6;    /* 深色底上的文字 */
+
+  /* 字體 */
+  --serif:"Noto Serif TC",serif;                      /* 中文標題 */
+  --sans:"Noto Sans TC",system-ui,sans-serif;         /* 內文、按鈕 */
+  --en:"Cormorant Garamond","Noto Serif TC",serif;    /* 英文斜體點綴、數字價格 */
+
+  /* 尺寸 */
+  --max:1120px;                         /* 內容最大寬度 */
+  --gutter:max(5vw,18px);               /* 左右留白 */
+  --section:clamp(56px,8vw,104px);      /* 區塊上下留白 */
+  --radius:2px;                         /* 按鈕圓角（刻意偏方，像畫框） */
+}
+
+/* ---------- 2. Base ---------- */
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.85 var(--sans);letter-spacing:.02em;overflow-x:clip}
+img{max-width:100%;display:block}
+p{margin:0}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:.04em;text-wrap:balance}
+h1{font-size:clamp(28px,3.2vw,46px);line-height:1.3}
+h2{font-size:clamp(24px,2.8vw,32px);line-height:1.35}
+h3{font-size:19px;margin:16px 0 4px}
+
+/* ---------- 3. Text helpers ---------- */
+.nw{white-space:nowrap}                    /* 不讓詞組斷行 */
+.en{font-family:var(--en);font-style:italic;font-weight:500;letter-spacing:.01em}
+.eyebrow{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:500}
+.lead{color:var(--mute);max-width:34em}
+
+/* ---------- 4. Layout ---------- */
+.band{padding:var(--section) var(--gutter)}
+.in{max-width:var(--max);margin:0 auto}
+.head{display:flex;flex-direction:column;gap:10px;margin-bottom:34px}
+
+/* ---------- 5. Components ---------- */
+
+/* 5.1 導覽列 */
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--teal-dark) 92%,transparent);backdrop-filter:blur(8px);color:var(--on-dark)}
+.nav .in{display:flex;align-items:center;justify-content:space-between;padding:12px var(--gutter);max-width:none}
+.logo{font-family:var(--serif);font-weight:600;font-size:20px;letter-spacing:.12em;text-decoration:none}
+.logo small{font-family:var(--sans);font-weight:400;font-size:11px;letter-spacing:.24em;opacity:.7;margin-left:10px}
+.nav nav{display:flex;gap:22px;font-size:14px}
+.nav nav a{text-decoration:none;opacity:.85}
+
+/* 5.2 按鈕：gold = 主要行動；ghost = 深色底次要；ink = 淺色底次要 */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 24px;border-radius:var(--radius);font:500 15px/1 var(--sans);letter-spacing:.12em;text-decoration:none;border:1px solid currentColor;cursor:pointer;transition:background .2s,color .2s}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.gold:hover{background:var(--gold-dark)}
+.btn.ghost{color:var(--on-dark);border-color:color-mix(in srgb,var(--on-dark) 50%,transparent)}
+.btn.ink{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.wait{background:transparent;color:var(--gold);border-color:var(--gold)}
+.btn.wait:hover{background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.btn[aria-disabled=true]{background:transparent;color:var(--mute);border-color:var(--line);cursor:default}
+.btn:focus-visible{outline:2px solid var(--gold-light);outline-offset:3px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+
+/* 5.3 畫作 = 郵票齒孔框（.st）。只用在老師／學員的畫作，照片本身不調色 */
+.st{filter:drop-shadow(0 10px 14px rgba(0,0,0,.28))}
+.st>div{--r:6px;background:var(--card);padding:calc(2*var(--r));
+  -webkit-mask:radial-gradient(var(--r),#0000 98%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));
+  mask:radial-gradient(var(--r),#0000 98%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r))}
+.st img{width:100%;aspect-ratio:3/4;object-fit:cover}
+
+/* 5.4 側拍 = 相片框（.ph）：微圓角 + 內縮細金線。照片放 photos/（已調色），檔名規則見 DESIGN.md */
+.ph{position:relative;border-radius:3px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.ph::after{content:"";position:absolute;inset:8px;border:1px solid color-mix(in srgb,var(--gold-light) 75%,transparent);pointer-events:none}
+.ph img{width:100%;aspect-ratio:4/5;object-fit:cover}
+
+/* 5.5 主視覺 */
+.hero{background:var(--teal);color:var(--on-dark);position:relative;overflow:hidden;
+  background-image:radial-gradient(120% 90% at 80% 40%,var(--teal-glow) 0,transparent 60%),radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px);background-size:auto,5px 5px}
+.hero .in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,3.4vw,48px);align-items:center}
+.hero .en.tag{font-size:clamp(20px,2.2vw,26px);color:var(--gold-light);margin:18px 0 6px}
+.hero .sub{opacity:.88;max-width:26em}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.facts span{border-top:1px solid color-mix(in srgb,var(--gold-light) 60%,transparent);padding:6px 2px 0;margin-right:18px;font-size:14px;letter-spacing:.1em;white-space:nowrap}
+.next{margin-top:18px;font-size:14px;color:var(--gold-light);letter-spacing:.06em}
+.next a{color:var(--on-dark);text-underline-offset:4px}
+/* 三張「作品對照實景」照片散放，像 IG 的平拍。
+   照片裡已經有郵票作品，所以外面不再加郵票框（.shot：無框、微圓角、陰影，不調色） */
+.shot{background:var(--card);padding:8px;border-radius:3px;box-shadow:0 14px 26px rgba(0,0,0,.32),0 2px 5px rgba(0,0,0,.18)}
+.shot img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:1px}
+.table{position:relative;aspect-ratio:4/3;max-width:660px;justify-self:end;width:100%}
+.table .shot{position:absolute;width:36%}
+.table .shot:nth-child(1){left:0;top:16%;transform:rotate(-4deg)}
+.table .shot:nth-child(2){left:32%;top:3%;transform:rotate(2deg);z-index:2}
+.table .shot:nth-child(3){left:64%;top:20%;transform:rotate(-2deg)}
+.table .note{position:absolute;left:2%;bottom:0;font-size:18px;color:var(--gold-light);transform:rotate(-4deg)}
+
+/* 5.6 課程特色（三欄） */
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.how .no{font-family:var(--en);font-style:italic;color:var(--gold);font-size:22px;margin-top:18px;display:block}
+.how h3{margin-top:2px}
+.how p{color:var(--mute);font-size:15px}
+
+/* 5.6b 一幅畫的誕生：畫作過程影片（郵票框）+ 步驟。影片不調色，放 video/ */
+.birth{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center;margin-top:clamp(48px,6vw,80px);padding-top:clamp(40px,5vw,64px);border-top:1px solid var(--line)}
+.birth video{display:block;width:100%;aspect-ratio:720/1034;object-fit:cover;background:var(--sand)}
+.birth .en{font-family:var(--en);font-style:italic;color:var(--gold);font-size:20px}
+.birth h3{font-size:clamp(22px,2.4vw,28px);margin-top:2px}
+.birth-txt>p{color:var(--mute);font-size:15px;margin-top:8px}
+.birth ol{list-style:none;padding:0;margin:22px 0 0;counter-reset:s;display:grid;gap:0}
+.birth li{counter-increment:s;display:flex;align-items:baseline;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink-soft)}
+.birth li::before{content:"0" counter(s);font-family:var(--en);font-style:italic;color:var(--gold);font-size:19px;min-width:24px}
+
+/* 5.7 近期課程 + 場次卡片（卡片由 js/site.js 依試算表產生） */
+.info{background:var(--sand)}
+.cols{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:start}
+.sess{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;position:relative;scroll-margin-top:80px}
+.card:target{outline:2px solid var(--gold)}
+.card .top{background:var(--teal);color:var(--on-dark);padding:16px 20px 20px;display:flex;justify-content:space-between;align-items:start;gap:10px;
+  -webkit-mask:radial-gradient(5px at 50% 100%,#0000 98%,#000) 0 0/14px 100% repeat-x;mask:radial-gradient(5px at 50% 100%,#0000 98%,#000) 0 0/14px 100% repeat-x}
+.card .d{font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:.06em;line-height:1.25}
+.card .d small{display:block;font-family:var(--en);font-style:italic;font-size:15px;color:var(--gold-light);letter-spacing:.02em}
+.tag2{flex:none;font-size:12px;letter-spacing:.14em;border:1px solid var(--gold-light);color:var(--gold-light);padding:2px 9px}
+.tag2.off{border-color:color-mix(in srgb,var(--on-dark) 35%,transparent);color:color-mix(in srgb,var(--on-dark) 60%,transparent)}
+.card .body{padding:14px 20px 20px;display:flex;flex-direction:column;gap:4px}
+.card .t{font-family:var(--serif);font-weight:600;font-size:17px}
+.card .m{color:var(--mute);font-size:14px;line-height:1.7}
+.card .btn{margin-top:14px;align-self:stretch;min-height:44px}
+/* 同一課程多個場次：合成一張卡，佔滿整排，卡內列出日期 */
+.card.multi{grid-column:1/-1}
+.card.multi .d{font-size:21px;letter-spacing:.04em}
+.pick{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.pick>b{display:block;font-size:14px;color:var(--teal);letter-spacing:.04em;margin-bottom:6px}
+.pick ul{list-style:none;margin:0;padding:0}
+.pick li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);scroll-margin-top:90px}
+.pick li:target{background:color-mix(in srgb,var(--gold-light) 18%,transparent)}
+.pick .w{display:flex;flex-direction:column}
+.pick .dd{font-family:var(--serif);font-weight:600;font-size:18px;letter-spacing:.04em}
+.pick .tt{font-size:13px;color:var(--mute)}
+.pick .price{margin-top:4px}
+.pick .price b{font-size:22px}
+.card .pick .btn.sm{margin:0;align-self:center;min-height:40px;padding:0 18px;flex:none}
+.price{margin-top:8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.seat{display:block;margin-top:6px;font-size:13px;font-weight:500;letter-spacing:.06em;color:var(--gold)}
+.card .body>.seat{margin-top:12px}
+.price b{font-family:var(--en);font-weight:600;font-size:30px;color:var(--gold);line-height:1}
+.price span{font-size:13px;color:var(--gold)}
+.price s{font-size:13px;color:var(--mute)}
+.focus{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.focus b{font-size:12px;letter-spacing:.2em;color:var(--gold);font-weight:500}
+.focus ul{margin:4px 0 0;padding-left:1.1em;font-size:14px;line-height:1.75}
+.empty{color:var(--mute)}
+details.past{margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
+details.past summary{cursor:pointer;font-weight:500;letter-spacing:.08em}
+details.past ul{margin:10px 0 0;padding-left:1.2em;color:var(--mute)}
+
+/* 5.8 課程資訊與準備 */
+.bring{background:var(--card);border:1px solid var(--line);padding:22px}
+.bring .st img{aspect-ratio:4/3}
+.bring dl{margin:14px 0 0;font-size:15px}
+.bring dl div{display:grid;grid-template-columns:5em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.bring dt{color:var(--gold);font-weight:500;letter-spacing:.06em}
+.bring dd{margin:0}
+
+/* 5.9 關於老師 */
+.tea{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.tea blockquote{margin:0 0 18px;font-family:var(--serif);font-size:clamp(18px,1.9vw,22px);line-height:1.7;border-left:2px solid var(--gold);padding-left:18px}
+.tea p.bio{color:var(--ink-soft);font-size:15px;margin-top:12px}
+.tname{margin:0;font-family:var(--serif);font-weight:600;font-size:clamp(20px,2vw,24px);letter-spacing:.06em;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tname a{font-family:var(--sans);font-weight:400;font-size:14px;letter-spacing:.04em;color:var(--mute);text-decoration:none}
+.tname a:hover{color:var(--teal)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}
+.stats div{border-top:2px solid var(--gold);padding-top:10px}
+.stats b{display:block;font-family:var(--serif);font-weight:600;font-size:clamp(24px,2.6vw,32px);line-height:1.2;color:var(--teal)}
+.stats span{font-size:13px;color:var(--mute);line-height:1.5;display:block;margin-top:4px}
+
+/* 5.10 我們的寫生時光（橫向滑動） */
+.galhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.arrows{display:flex;gap:8px}
+.arrows button{width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.gal{display:flex;align-items:flex-start;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 18px;scrollbar-width:thin}
+.gal>*{flex:0 0 min(70%,280px);scroll-snap-align:start}
+.gal>.w{flex-basis:min(86%,420px)}
+.gal>.w img{aspect-ratio:4/3}
+
+/* 5.11 常見問題 */
+.faq{max-width:760px}
+.faq details{border-top:1px solid var(--line);padding:16px 0}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;font-family:var(--serif);font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--gold);font-family:var(--sans);font-size:22px;line-height:1}
+.faq details[open] summary::after{content:"−"}
+.faq details p{color:var(--mute);margin-top:8px;font-size:15px}
+.faq details ul{color:var(--mute);margin:8px 0 0;padding-left:1.2em;font-size:15px}
+.faq details li{margin:4px 0}
+.faq details li b{color:var(--ink);font-weight:600}
+.faq details p.note{font-size:14px}
+dd a{color:var(--teal);text-underline-offset:3px}
+
+/* 5.12 報名區 + 頁尾 */
+.sign{background:var(--teal-dark);color:var(--on-dark);text-align:center}
+.sign .en{font-size:clamp(26px,3.4vw,40px);color:var(--gold-light);display:block;margin-bottom:10px}
+.sign p{max-width:30em;margin:12px auto 0;opacity:.85}
+.sign .cta{justify-content:center}
+footer{background:var(--teal-dark);color:color-mix(in srgb,var(--on-dark) 60%,transparent);border-top:1px solid color-mix(in srgb,var(--on-dark) 12%,transparent);padding:20px var(--gutter);font-size:13px;letter-spacing:.1em;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+
+/* ---------- 6. Responsive（860px 以下改單欄） ---------- */
+@media(max-width:860px){
+  .hero .in,.cols,.tea,.how{grid-template-columns:minmax(0,1fr)}
+  .table{justify-self:center;max-width:420px}
+  .tea>.st,.tea>.ph{max-width:300px}
+  .birth{grid-template-columns:minmax(0,1fr)}
+  .birth>.st{max-width:300px;justify-self:center}
+  .stats b{font-size:24px}
+  .nav nav{display:none}
+}
+
+/* ---------- 7. 手機（600px 以下）：主視覺精簡 ----------
+   順序：作品 → 英文短句 → 標題 → 一句說明 → 標籤一行 → 一個主要按鈕 → 下一堂課 */
+@media(max-width:600px){
+  .hero{padding-top:20px;padding-bottom:44px}
+  .hero .in{gap:8px}
+  .hero .table{order:-1;max-width:340px;aspect-ratio:16/9;margin-bottom:14px}
+  .hero .table .shot{width:32%;padding:4px}
+  .hero .table .shot:nth-child(1){left:1%;top:14%}
+  .hero .table .shot:nth-child(2){left:34%;top:2%}
+  .hero .table .shot:nth-child(3){left:64%;top:17%}
+  .hero .table .note{display:none}
+  .hero .eyebrow{display:none}
+  .hero .en.tag{font-size:19px;margin:0 0 6px}
+  h1{font-size:28px}
+  .hero .sub{font-size:15px;line-height:1.8;margin-top:12px!important}
+  .facts{gap:0;margin-top:16px;font-size:13px;color:var(--gold-light)}
+  .facts span{border:0;padding:0;margin:0;font-size:13px;letter-spacing:.06em}
+  .facts span+span::before{content:"・";margin:0 4px;opacity:.7}
+  .hero .cta{margin-top:22px}
+  .hero .cta .btn.gold{flex:1}
+  .hero .cta .btn.ghost{display:none}
+  .next{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--gold-light) 45%,transparent);font-size:13px}
+  .next a{text-decoration:none}
+  .next a::after{content:" →";color:var(--gold-light)}
+}
