@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MO｜繪畫課程與工作坊</title>
+<meta name="description" content="MO 老師的繪畫課程：家教課、繪畫研習班、戶外寫生與室內主題工作坊。新竹・竹北。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="nav"><div class="in"><a class="logo" href="index.html"><span data-brand="品牌名稱">MO</span><small data-brand="英文名稱">MONMOREART</small></a>
+ <nav><a href="#types">課程類型</a><a href="#upcoming">近期課程</a><a href="#approach">教學特色</a><a href="#teacher">關於老師</a><a href="#gallery">作品</a><a href="#faq">常見問題</a><a href="#contact">聯絡報名</a></nav></div></div>
+
+<!-- 1. Hero：品牌理念 -->
+<header class="band hero">
+ <div class="in">
+  <div>
+   <p class="en tag" data-brand="Hero 英文">A story best told in person.</p>
+   <h1 data-brand="Hero 標題">讓繪畫成為<br>每個人都能享受的日常。</h1>
+   <p class="sub" style="margin-top:16px" data-brand="Hero 說明">從觀察、構圖到色彩表現，跟著老師循序漸進地學習。依照你的程度與時間，選擇家教、研習班或主題工作坊。</p>
+   <div class="facts" id="heroTypes"></div>
+   <div class="cta"><a class="btn gold" href="#types">探索課程類型</a><a class="btn ghost" href="#upcoming">近期開課</a></div>
+   <p class="next" id="next" hidden></p>
+  </div>
+  <div class="table">
+   <div class="shot"><img src="photos/01-hero-1-lake.jpg" alt="老師手繪的湖景寫生，對照真實的湖與山"></div>
+   <div class="shot"><img src="photos/01-hero-2-matterhorn.jpg" alt="老師手繪的郵票畫，對照真實的馬特洪峰湖景"></div>
+   <div class="shot"><img src="photos/01-hero-3-nice-street.jpg" alt="老師手繪的街景寫生，對照尼斯老街的黃色建築"></div>
+   <span class="note en">— painting by Mo</span>
+  </div>
+ </div>
+</header>
+
+<!-- 2. 課程類型 -->
+<section class="band" id="types">
+ <div class="in">
+  <div class="head"><div class="eyebrow">Courses</div><h2>選擇適合你的學習方式</h2><p class="lead">一對一的家教、有系統的研習班，或一次一個主題的工作坊。</p></div>
+  <div class="types" id="typeList" aria-live="polite"></div>
+ </div>
+</section>
+
+<!-- 3. 近期課程（可依類型篩選） -->
+<section class="band info" id="upcoming">
+ <div class="in">
+  <div class="head"><div class="eyebrow">Upcoming</div><h2>近期開放報名</h2><p class="lead">點進課程頁可以看到完整的日期、地點、費用與報名方式。</p></div>
+  <div class="chips" id="upFilter" role="group" aria-label="依課程類型篩選" hidden></div>
+  <div class="ulist" id="upList" aria-live="polite"><p class="empty">課程載入中…</p></div>
+ </div>
+</section>
+
+<!-- 4. 教學特色 -->
+<section class="band" id="approach">
+ <div class="in">
+  <div class="head"><div class="eyebrow">Why MO</div><h2 data-brand="特色標題">不只是一起畫畫，<br>更是學會如何畫畫。</h2><p class="lead" data-brand="特色說明">無論是第一次接觸繪畫，或是希望精進技巧，都能找到適合自己的學習方式。</p></div>
+  <div class="how">
+   <div><div class="ph"><img src="photos/02-features-1-system.jpg" alt="學生參考構圖講義，在郵票形狀的紙上打草稿" loading="lazy"></div>
+    <span class="no">01</span><h3 data-brand="特色1標題">系統式引導，讓繪畫變得清楚簡單</h3><p data-brand="特色1內容">從觀察、構圖、線條到色彩，把複雜的畫面拆解成容易理解的步驟，初學者也能掌握繪畫的方法。</p></div>
+   <div><div class="ph"><img src="photos/02-features-2-one-on-one.jpg" alt="老師坐在學生旁邊，看著速寫本給建議" loading="lazy"></div>
+    <span class="no">02</span><h3 data-brand="特色2標題">掌握每位學員的學習狀況</h3><p data-brand="特色2內容">針對繪畫過程中遇到的問題，給予即時且具體的建議。</p></div>
+   <div><div class="ph"><img src="photos/02-features-3-personal-style.jpg" alt="老師指著風景向學員講解" loading="lazy"></div>
+    <span class="no">03</span><h3 data-brand="特色3標題">因材施教，發展個人風格</h3><p data-brand="特色3內容">依照不同程度與創作喜好調整教學方式，在建立繪畫能力的同時，鼓勵你探索自己的表現風格。</p></div>
+  </div>
+  <div class="birth">
+   <div class="st"><div><video id="birthVid" src="video/02-features-4-process-street.mp4" poster="photos/02-features-4-process-street-poster.jpg" muted loop playsinline preload="none" aria-label="街景水彩從打底到完成的繪製過程"></video></div></div>
+   <div class="birth-txt">
+    <span class="en">Process</span>
+    <h3>一幅畫的誕生</h3>
+    <p>從底色、鉛筆稿、墨線到上色，一幅街景就這樣一層一層完成。</p>
+    <ol><li>先鋪天空與地面的底色</li><li>在底色上用鉛筆打稿</li><li>代針筆勾出墨線</li><li>建築與樹叢上色</li><li>加深暗部，畫出層次</li><li>調整整體色調，完成</li></ol>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 5. 關於老師 -->
+<section class="band" id="teacher" style="padding-top:0">
+ <div class="in tea">
+  <div class="ph"><img src="photos/04-teacher-portrait.jpg" alt="MO 老師在畫室，手持 ColourLab 綠色手繪看板，身後是水彩色票牆" loading="lazy"></div>
+  <div>
+   <div class="head" style="margin-bottom:20px"><div class="eyebrow">About Mo</div><h2>關於老師</h2><p class="tname"><span data-brand="老師名稱">MO 老師</span><a data-brand-href="Instagram" href="https://www.instagram.com/monmoreart/" target="_blank" rel="noopener" data-brand="Instagram 帳號">@monmoreart</a></p></div>
+   <blockquote data-brand="老師標語">讓繪畫成為每個人都能享受的日常。</blockquote>
+   <p class="bio" data-brand="老師簡介1">從國小到高中就讀美術班，畢業於新竹教育大學藝術設計系（現國立清華大學藝術與設計學系），擁有紮實的繪畫與藝術創作背景。</p>
+   <p class="bio" data-brand="老師簡介2">投入繪畫教學超過 10 年，擅長將複雜的繪畫觀念轉化為清楚、容易理解的學習步驟，並依照每位學員的程度與創作喜好，提供適合的學習方式。</p>
+   <p class="bio" data-brand="老師簡介3">相信繪畫不只是技巧的累積，更是一種觀察世界、感受生活與表達自我的方式。</p>
+   <div class="stats">
+    <div><b data-brand="老師經歷1數字">10+</b><span data-brand="老師經歷1說明">年繪畫教學經驗</span></div>
+    <div><b data-brand="老師經歷2數字">首獎</b><span data-brand="老師經歷2說明">2014 新竹美展<br>水墨膠彩類</span></div>
+    <div><b data-brand="老師經歷3數字">典藏</b><span data-brand="老師經歷3說明">《平凡的價值》<br>新竹美術館</span></div>
+   </div>
+   <a class="btn ink" data-brand-href="Instagram" href="https://www.instagram.com/monmoreart/" target="_blank" rel="noopener">探索更多老師的作品</a>
+  </div>
+ </div>
+</section>
+
+<!-- 6. 作品與課程紀錄 -->
+<section class="band" id="gallery" style="padding-top:0">
+ <div class="in">
+  <div class="galhead"><div class="head" style="margin-bottom:18px"><div class="eyebrow">Gallery</div><h2>作品與課程紀錄</h2><p class="lead">老師的作品、學員的畫，以及每一次上課的片刻。</p></div>
+   <div class="arrows"><button type="button" id="galPrev" aria-label="上一張">←</button><button type="button" id="galNext" aria-label="下一張">→</button></div></div>
+  <div class="chips" id="galFilter" role="group" aria-label="依照片分類篩選" hidden></div>
+  <div class="gal" id="gal" tabindex="0" aria-label="作品與課程照片"></div>
+  <details class="past" id="past" hidden><summary>過往課程</summary><ul></ul></details>
+ </div>
+</section>
+
+<!-- 7. 常見問題（適用所有課程） -->
+<section class="band" id="faq" style="padding-top:0">
+ <div class="in">
+  <div class="head"><div class="eyebrow">FAQ</div><h2>常見問題</h2><p class="lead">各課程的上課規範（例如雨天備案、退費方式）寫在各自的課程頁。</p></div>
+  <div class="faq" id="faqList"></div>
+ </div>
+</section>
+
+<!-- 8. 聯絡與報名 -->
+<section class="band sign" id="contact">
+ <div class="in">
+  <span class="en">See you in class.</span>
+  <h2 data-brand="報名區標題">找到適合你的課程，一起來畫畫吧！</h2>
+  <p data-brand="報名區說明">每個課程頁都有完整的上課資訊與報名表單。不確定哪一種適合自己，或有用具相關問題，歡迎透過 Instagram 與老師聯繫。</p>
+  <div class="cta">
+   <a class="btn gold" href="#upcoming">查看近期課程</a>
+   <a class="btn ghost" data-brand-href="Instagram" href="https://www.instagram.com/monmoreart/" target="_blank" rel="noopener">IG 私訊諮詢</a>
+  </div>
+ </div>
+</section>
+<footer><span><span data-brand="品牌名稱">MO</span> · <span data-brand="地區">新竹・竹北</span></span><span><a data-brand-href="Instagram" href="https://www.instagram.com/monmoreart/" target="_blank" rel="noopener">IG <span data-brand="Instagram 帳號">@monmoreart</span></a>　·　<a data-brand-href="所有連結" href="https://linktr.ee/moandmoreart" target="_blank" rel="noopener">所有連結</a></span></footer>
+
+<script src="data/site-data.js"></script>
+<script src="js/mo.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>
