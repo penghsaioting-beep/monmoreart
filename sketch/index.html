@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MO 繪畫寫生工作坊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="nav"><div class="in"><a class="logo" href="#">MO<small>MONMOREART</small></a>
+ <nav><a href="#features">課程特色</a><a href="#info">近期課程</a><a href="#teacher">關於老師</a><a href="#faq">常見問題</a><a href="#signup">報名</a></nav></div></div>
+
+<header class="band hero">
+ <div class="in">
+  <div>
+   <div class="eyebrow">Outdoor Sketching · 成人寫生</div>
+   <p class="en tag">A story best told in person.</p>
+   <h1><span class="nw">用畫筆觀察世界，</span><br><span class="nw">把喜歡的風景畫下來。</span></h1>
+   <p class="sub" style="margin-top:16px">從觀察、構圖到色彩表現，跟著老師循序漸進地學習，在日常風景中享受繪畫的樂趣。</p>
+   <div class="facts"><span>戶外寫生</span><span>3 小時</span><span>小班教學</span><span>無須繪畫基礎</span></div>
+   <div class="cta"><a class="btn gold" href="#info">探索近期課程</a><a class="btn ghost" href="#features">了解課程特色</a></div>
+   <p class="next" id="next" hidden></p>
+  </div>
+  <div class="table">
+   <div class="shot"><img src="photos/01-hero-1-lake.jpg" alt="老師手繪的湖景寫生，對照真實的湖與山"></div>
+   <div class="shot"><img src="photos/01-hero-2-matterhorn.jpg" alt="老師手繪的郵票畫，對照真實的馬特洪峰湖景"></div>
+   <div class="shot"><img src="photos/01-hero-3-nice-street.jpg" alt="老師手繪的街景寫生，對照尼斯老街的黃色建築"></div>
+   <span class="note en">— painting by Mo</span>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="features">
+ <div class="in">
+  <div class="head"><div class="eyebrow">Why MO</div><h2>不只是一起畫畫，<br>更是學會如何畫畫。</h2><p class="lead">無論是第一次接觸繪畫，或是希望精進技巧，都能找到適合自己的學習方式。</p></div>
+  <div class="how">
+   <div><div class="ph"><img src="photos/02-features-1-system.jpg" alt="學生參考構圖講義，在郵票形狀的紙上打草稿" loading="lazy"></div>
+    <span class="no">01</span><h3>系統式引導，讓繪畫變得清楚簡單</h3><p>從觀察、構圖、線條到色彩，把複雜的風景拆解成容易理解的步驟，初學者也能掌握繪畫的方法。</p></div>
+   <div><div class="ph"><img src="photos/02-features-2-one-on-one.jpg" alt="老師坐在學生旁邊，看著速寫本給建議" loading="lazy"></div>
+    <span class="no">02</span><h3>小班教學，提供個別指導</h3><p>老師掌握每位學員的學習狀況，針對繪畫過程中遇到的問題，給予即時且具體的建議。</p></div>
+   <div><div class="ph"><img src="photos/02-features-3-personal-style.jpg" alt="戶外寫生時，老師指著風景向學員講解" loading="lazy"></div>
+    <span class="no">03</span><h3>因材施教，發展個人風格</h3><p>依照不同程度與創作喜好調整教學方式，在建立繪畫能力的同時，鼓勵你探索自己的表現風格。</p></div>
+  </div>
+  <div class="birth">
+   <div class="st"><div><video id="birthVid" src="video/02-features-4-process-street.mp4" poster="photos/02-features-4-process-street-poster.jpg" muted loop playsinline preload="none" aria-label="街景水彩從打底到完成的繪製過程"></video></div></div>
+   <div class="birth-txt">
+    <span class="en">Process</span>
+    <h3>一幅畫的誕生</h3>
+    <p>從底色、鉛筆稿、墨線到上色，一幅街景就這樣一層一層完成。</p>
+    <ol>
+     <li>先鋪天空與地面的底色</li>
+     <li>在底色上用鉛筆打稿</li>
+     <li>代針筆勾出墨線</li>
+     <li>建築與樹叢上色</li>
+     <li>加深暗部，畫出層次</li>
+     <li>調整整體色調，完成</li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band info" id="info">
+ <div class="in">
+  <div class="head"><div class="eyebrow">Upcoming</div><h2>近期寫生課程</h2><p class="lead">跟著老師走訪不同的風景，在寫生中學習觀察與繪畫。每場獨立開課，可自由選擇喜歡的場次。</p></div>
+  <div class="cols">
+   <div>
+    <div class="sess" id="sess" aria-live="polite"><p class="empty">場次載入中…</p></div>
+    <details class="past" id="past" hidden><summary>過往課程</summary><ul></ul></details>
+   </div>
+   <div class="bring">
+    <div class="st"><div><img src="photos/03-info-tools.jpg" alt="攜帶式水彩盒、水彩筆、代針筆和線稿" loading="lazy"></div></div>
+    <h3>課程資訊與準備</h3>
+    <dl>
+     <div><dt>適合對象</dt><dd>無須繪畫基礎，歡迎不同程度的學員參加</dd></div>
+     <div><dt>課程材料</dt><dd>由工作坊提供繪畫用紙</dd></div>
+     <div><dt>自備用具</dt><dd id="bringTxt">鉛筆、代針筆、水彩用具</dd></div>
+     <div><dt>用具租借</dt><dd>尚未準備用具，可提前私訊老師詢問租借或購買方式</dd></div>
+     <div><dt>雨天安排</dt><dd>小雨視場地安排；天候異動與退費方式，詳見<a href="#faq">常見問題</a></dd></div>
+    </dl>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="teacher">
+ <div class="in tea">
+  <div class="ph"><img src="photos/04-teacher-portrait.jpg" alt="MO 老師在畫室，手持 ColourLab 綠色手繪看板，身後是水彩色票牆" loading="lazy"></div>
+  <div>
+   <div class="head" style="margin-bottom:20px"><div class="eyebrow">About Mo</div><h2>關於老師</h2><p class="tname">MO 老師<a href="https://www.instagram.com/monmoreart/" target="_blank" rel="noopener">@monmoreart</a></p></div>
+   <blockquote>讓繪畫成為每個人都能享受的日常。</blockquote>
+   <p class="bio">從國小到高中就讀美術班，畢業於新竹教育大學藝術設計系（現國立清華大學藝術與設計學系），擁有紮實的繪畫與藝術創作背景。</p>
+   <p class="bio">投入繪畫教學超過 10 年，擅長將複雜的繪畫觀念轉化為清楚、容易理解的學習步驟，並依照每位學員的程度與創作喜好，提供適合的學習方式。</p>
+   <p class="bio">相信繪畫不只是技巧的累積，更是一種觀察世界、感受生活與表達自我的方式。</p>
+   <div class="stats">
+    <div><b>10+</b><span>年繪畫教學經驗</span></div>
+    <div><b>首獎</b><span>2014 新竹美展<br>水墨膠彩類</span></div>
+    <div><b>典藏</b><span>《平凡的價值》<br>新竹美術館</span></div>
+   </div>
+   <a class="btn ink" href="https://www.instagram.com/monmoreart/" target="_blank" rel="noopener">探索更多老師的作品</a>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="in">
+  <div class="galhead"><div class="head" style="margin-bottom:22px"><div class="eyebrow">Moments</div><h2>我們的寫生時光</h2><p class="lead">從街道、建築到自然風景，每一次寫生都是不同的觀察練習。一起學習、交流，在畫紙上留下各自眼中的風景。</p></div>
+   <div class="arrows"><button type="button" id="galPrev" aria-label="上一張">←</button><button type="button" id="galNext" aria-label="下一張">→</button></div></div>
+  <div class="gal" id="gal" tabindex="0" aria-label="過往活動照片">
+   <div class="ph w"><img src="photos/05-moments-1-group-works.jpg" alt="老師和學員拿著各自的寫生本合照" loading="lazy"></div>
+   <div class="ph"><img src="photos/05-moments-2-windmill.jpg" alt="學員在海邊風車下準備寫生" loading="lazy"></div>
+   <div class="ph"><img src="photos/05-moments-3-handout.jpg" alt="老師用講義說明樹的畫法" loading="lazy"></div>
+   <div class="ph"><img src="photos/05-moments-4-student.jpg" alt="學員看著講義練習構圖草稿" loading="lazy"></div>
+   <div class="st w"><div><img src="photos/05-moments-5-nice-stamps.jpg" alt="鋼筆淡彩的郵票街景作品和水彩盒" loading="lazy"></div></div>
+   <div class="ph"><img src="photos/05-moments-6-teacher-demo.jpg" alt="老師在山頂草地示範水彩，學員圍在一旁拍照記錄" loading="lazy"></div>
+   <div class="ph"><img src="photos/05-moments-7-hilltop-sketching.jpg" alt="學員坐在山頂草地上，面向藍天白雲專心寫生" loading="lazy"></div>
+   <div class="ph"><img src="photos/05-moments-8-brushwork.jpg" alt="老師手持水彩筆，在郵票形畫紙上為天空上色" loading="lazy"></div>
+   <div class="ph"><img src="photos/05-moments-9-windmill-stamps.jpg" alt="兩張完成的風車郵票水彩，旁邊是調色盤與水杯" loading="lazy"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="faq" style="padding-top:0">
+ <div class="in">
+  <div class="head"><div class="eyebrow">FAQ</div><h2>常見問題</h2></div>
+  <div class="faq">
+   <details><summary>完全沒有畫畫經驗，可以參加嗎？</summary><p>可以。課程從觀察與構圖開始，一步一步帶到上色，老師也會依照你的程度調整引導方式。</p></details>
+   <details><summary>每次課程的學習內容都一樣嗎？</summary><p>不一樣。每場的寫生地點與學習重點不同，詳細內容請看各場次的課程卡片，歡迎重複參加。</p></details>
+   <details><summary>沒有繪畫用具怎麼辦？</summary><p>繪畫用紙由工作坊提供。鉛筆、代針筆與水彩用具若尚未準備，可提前私訊老師詢問租借或購買方式。</p></details>
+   <details><summary>下雨怎麼辦？</summary><ul>
+    <li>若遇小雨，將視場地狀況安排於有遮蔽的空間進行創作。</li>
+    <li>若天候不佳，將於活動前一日下午 5 點前確認是否照常舉行，並透過 Email 或 LINE 通知。</li>
+    <li>若遇政府公告停班停課，或經主辦方評估不宜進行活動，將安排至下一場同主題課程；若無法配合改期，則全額退費。因當天雷雨延期且無法配合新日期者，可將已繳費用全額轉抵後續其他課程，或退還實付金額的 70%。</li>
+   </ul></details>
+   <details><summary>取消與退費怎麼算？</summary><ul>
+    <li><b>課程 7 天前（含）取消：</b>扣除行政手續費 $100，退還剩餘費用。</li>
+    <li><b>課程前 1～6 天取消：</b>退還 70% 費用，或選擇轉讓名額、改期一次。</li>
+    <li>當天通知請假，可將已繳費用全額轉抵後續其他課程，或退還實付金額的 70%。未通知且未出席，恕不退費及改期。</li>
+    <li><b>未達開班人數：</b>全額退費。</li>
+   </ul><p class="note">※ 退費皆以實際繳費金額計算（含早鳥及其他優惠方案）。</p></details>
+  </div>
+ </div>
+</section>
+
+<section class="band sign" id="signup">
+ <div class="in">
+  <span class="en">See you outdoors.</span>
+  <h2>下一次寫生，一起來畫畫吧！</h2>
+  <p>無論是想開始學習繪畫、精進技巧，或是為生活留下一段創作時間，都歡迎加入。選擇喜歡的場次即可報名，課程或用具相關問題，歡迎透過 Instagram 與老師聯繫。</p>
+  <div class="cta">
+   <a class="btn gold" href="#info">探索近期課程</a>
+   <a class="btn ghost" href="https://www.instagram.com/monmoreart/" target="_blank" rel="noopener">IG 私訊諮詢</a>
+  </div>
+ </div>
+</section>
+<footer><span>MO 繪畫寫生工作坊 · 新竹・竹北</span><span><a href="https://www.instagram.com/monmoreart/" target="_blank" rel="noopener">IG @monmoreart</a>　·　<a href="https://linktr.ee/moandmoreart" target="_blank" rel="noopener">所有連結</a></span></footer>
+
+<script src="js/site.js"></script>
+</body>
+</html>
