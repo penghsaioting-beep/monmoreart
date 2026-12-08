@@ -1,0 +1,110 @@
+/* MO 網站｜共用資料讀取與元件
+   資料來源：Google 試算表（每個分頁一種資料）。讀不到的分頁改用 data/site-data.js。
+   新增課程、場次、方案、規範、常見問題、照片：改試算表即可，不需要改程式。 */
+(()=>{
+const SHEET='1-Tk4FvSnhMSJl_JKfNJLHHF1AN_P4InZO7qNlTrHf7U';
+/* 分頁 → 試算表 gid，以及用來確認讀到正確分頁的欄位 */
+const TABS={
+ 場次:{gid:0,key:'日期'},
+ 品牌:{gid:101,key:'欄位'},
+ 課程類型:{gid:102,key:'模板'},
+ 課程:{gid:103,key:'代號'},
+ 課程主題:{gid:104,key:'主題'},
+ 報名方案:{gid:105,key:'方案'},
+ 課程規範:{gid:106,key:'標題'},
+ 常見問題:{gid:107,key:'問題'},
+ 素材:{gid:108,key:'路徑'}};
+const EARLY_DAYS=21;               /* 早鳥截止留空：課程日期前 3 週 */
+const WD='日一二三四五六';
+
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+const day=v=>{const m=String(v||'').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const num=v=>{const n=String(v||'').replace(/[^\d]/g,'');return n?+n:null};
+const money=n=>'$'+n.toLocaleString('en-US');
+const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
+const dateTxt=d=>`${md(d)}（${WD[d.getDay()]}）`;
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const safeUrl=u=>/^https?:\/\//i.test(String(u||'').trim())?String(u).trim():'';
+const safePath=u=>{u=String(u||'').trim();return /^(https?:\/\/|photos\/|video\/)/i.test(u)&&!/["'<>\s]/.test(u)?u:''};
+const sortBy=k=>(a,b)=>(num(a[k])??999)-(num(b[k])??999);
+const t0=new Date();const TODAY=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());
+
+function csv(t){const rows=[];let r=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c=='"')q=true;else if(c==','){r.push(f);f=''}
+  else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;r.push(f);rows.push(r);r=[];f=''}
+  else f+=c}
+ if(f||r.length){r.push(f);rows.push(r)}
+ const h=(rows.shift()||[]).map(x=>x.trim());
+ return rows.map(x=>Object.fromEntries(h.map((k,i)=>[k,(x[i]||'').trim()]))).filter(o=>Object.values(o).some(Boolean))}
+
+async function tab(name){const {gid,key}=TABS[name];
+ try{const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),6000);  /* 6 秒讀不到就用內建資料 */
+  const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET}/export?format=csv&gid=${gid}`,{cache:'no-store',signal:ac.signal});clearTimeout(tm);
+  if(r.ok){const t=await r.text();if(!/^\s*</.test(t)){const rows=csv(t);if(rows.length&&key in rows[0])return {rows,src:'sheet'}}}}catch(e){}
+ return {rows:(window.MO_DATA&&window.MO_DATA[name])||[],src:'local'}}
+
+/* 文字欄位 → 段落／清單：多行變清單，**粗體**，※ 開頭變備註 */
+function rich(text,{list=true}={}){const f=document.createDocumentFragment();
+ const lines=String(text||'').split(/\n+/).map(s=>s.replace(/^[•・\-]\s*/,'').trim()).filter(Boolean);
+ const inline=(node,s)=>{s.split(/(\*\*[^*]+\*\*)/).forEach(p=>{if(/^\*\*[^*]+\*\*$/.test(p))node.append(el('b','',p.slice(2,-2)));else if(p)node.append(p)});return node};
+ const notes=lines.filter(l=>l.startsWith('※')),body=lines.filter(l=>!l.startsWith('※'));
+ if(body.length>1&&list){const ul=el('ul');body.forEach(l=>ul.append(inline(el('li'),l)));f.append(ul)}
+ else body.forEach(l=>f.append(inline(el('p'),l)));
+ notes.forEach(l=>f.append(inline(el('p','note'),l)));
+ return f}
+const lines=t=>String(t||'').split(/[\n、;；]+/).map(x=>x.trim()).filter(Boolean);
+
+/* 狀態：報名中／即將開放／已額滿／已截止／已取消／延期／洽詢／隱藏 */
+const status=s=>{let st=(s.狀態||'').trim()||'報名中';
+ const dl=day(s.報名截止);if(st=='報名中'&&dl&&TODAY>dl)st='已截止';return st};
+const OPEN=st=>st=='報名中';
+
+function signupBtn(s,brand,{small=false,label}={}){const st=status(s),link=safeUrl(s.報名連結),ig=brand.Instagram;
+ const b=el('a','btn '+(small?'sm ':'')+'gold');const ext=u=>{b.href=u;b.target='_blank';b.rel='noopener'};
+ if(st=='報名中'){if(link){ext(link);b.textContent=label||(small?'報名':'填寫報名表單')}else if(ig){ext(ig);b.textContent=small?'IG 報名':'IG 私訊報名'}else{b.setAttribute('aria-disabled','true');b.textContent='報名即將開放'}}
+ else if(st=='洽詢'){const u=link||safeUrl(brand.諮詢連結)||ig;if(u){ext(u);b.className='btn '+(small?'sm ':'')+'wait';b.textContent=small?'諮詢':'預約諮詢'}}
+ else if(st=='已額滿'&&link){ext(link);b.className='btn '+(small?'sm ':'')+'wait';b.textContent=small?'登記候補':'額滿・登記候補'}
+ else{b.removeAttribute('href');b.setAttribute('aria-disabled','true');b.textContent={即將開放:small?'即將開放':'報名即將開放'}[st]||st}
+ return b}
+
+const ebEnd=s=>day(s.早鳥截止)||new Date(s.d.getFullYear(),s.d.getMonth(),s.d.getDate()-EARLY_DAYS);
+function curPrice(s){const full=num(s.原價),eb=num(s.早鳥價);if(!full&&!eb)return null;
+ if(eb&&full&&eb<full&&TODAY<=ebEnd(s))return {now:eb,full,until:ebEnd(s)};return {now:full||eb}}
+function priceEl(s){const p=curPrice(s);if(!p)return null;const e=el('div','price');e.append(el('b','',money(p.now)));
+ if(p.full){e.append(el('span','',`早鳥價・${md(p.until)} 前`),el('s','',`原價 ${money(p.full)}`))}return e}
+function seatEl(s){const n=num(s.剩餘名額);return status(s)=='報名中'&&n?el('span','seat',`開班成功・剩 ${n} 位`):null}
+
+async function load(){
+ const names=Object.keys(TABS);const got=await Promise.all(names.map(tab));
+ const D={};names.forEach((n,i)=>D[n]=got[i].rows);D.來源=Object.fromEntries(names.map((n,i)=>[n,got[i].src]));
+ D.brand=Object.fromEntries(D.品牌.map(r=>[r.欄位,r.內容]));
+ D.types=D.課程類型.filter(t=>t.顯示!='否').sort(sortBy('排序'));
+ D.type=c=>D.types.find(t=>t.代號==c)||null;
+ D.sessions=D.場次.map(s=>({...s,d:day(s.日期)})).filter(s=>s.d&&status(s)!='隱藏').map(s=>({...s,iso:iso(s.d)})).sort((a,b)=>a.d-b.d);
+ D.courses=D.課程.filter(c=>(c.狀態||'').trim()!='隱藏').sort(sortBy('排序'));
+ /* 場次對應課程：場次的「課程代號」或「活動名稱」=課程「名稱」。找不到課程的場次，自動建一個工作坊課程 */
+ D.sessions.forEach(s=>{let c=D.courses.find(c=>(s.課程代號&&s.課程代號==c.代號)||((s.活動名稱||'').trim()&&(s.活動名稱||'').trim()==c.名稱));
+  if(!c){const nm=(s.活動名稱||'').trim()||s.地點||s.iso;c=D.courses.find(c=>c._auto&&c.名稱==nm);
+   if(!c){c={代號:'',名稱:nm,類型:s.類型||'',自備用具:s.自備物品||'',_auto:true};D.courses.push(c)}}
+  s.course=c});
+ D.sessionsOf=c=>D.sessions.filter(s=>s.course===c);
+ D.plansOf=c=>D.報名方案.filter(p=>p.課程代號&&p.課程代號==c.代號&&status(p)!='隱藏').sort(sortBy('排序'));
+ D.themesOf=c=>D.課程主題.filter(p=>p.課程代號&&p.課程代號==c.代號).sort(sortBy('排序'));
+ /* 適用：all＝全部；也可填類型代號或課程代號，多個用逗號分開 */
+ const scope=r=>(r.適用||'').split(/[,，、\s]+/).filter(Boolean);
+ const forCourse=(r,c)=>scope(r).some(a=>a==c.代號||a==c.類型);
+ D.policiesOf=c=>D.課程規範.filter(r=>scope(r).includes('all')||forCourse(r,c)).sort(sortBy('排序'));
+ D.faqsOf=c=>D.常見問題.filter(r=>c?forCourse(r,c):scope(r).includes('all')).sort(sortBy('排序'));
+ D.link=c=>c.代號?`course.html?c=${encodeURIComponent(c.代號)}`:`course.html?n=${encodeURIComponent(c.名稱)}`;
+ return D}
+
+/* 品牌文字：HTML 裡 data-brand="欄位" 的元素用試算表內容取代（空白就保留原文字） */
+function applyBrand(b){
+ document.querySelectorAll('[data-brand]').forEach(e=>{const v=b[e.dataset.brand];if(!v)return;e.textContent='';
+  String(v).split('\n').forEach((l,i)=>{if(i)e.append(el('br'));e.append(l)})});
+ document.querySelectorAll('[data-brand-href]').forEach(e=>{const v=safeUrl(b[e.dataset.brandHref]);if(v)e.href=v});}
+
+window.MO={load,el,day,num,money,md,dateTxt,iso,safeUrl,safePath,rich,lines,status,OPEN,signupBtn,priceEl,curPrice,seatEl,applyBrand,TODAY,WD,sortBy};
+})();
