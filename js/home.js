@@ -37,18 +37,18 @@ function classesOf(c){const out=[];let group=[],open=false;
 D.courses.forEach(c=>{const ss=D.sessionsOf(c).filter(s=>s.d>=TODAY);
  const own=(c.狀態||'').trim();const tpl=(D.type(c.類型)||{}).模板;const shown=!['已截止','已取消','延期'].includes(own);
  if(!ss.length&&shown&&tpl=='program'){const ks=classesOf(c);if(ks.length){const ps=D.plansOf(c);const main=ps.find(p=>p.方案=='單期')||ps[0],one=ps.find(p=>p.方案=='單堂');
-  ks.forEach(k=>up.push({c,ss:[],next:k.next.from,title:k.name,tag:own||'報名中',when:`${k.next.name}　${dateTxt(k.next.from)}– ${k.next.to}`,
+  ks.forEach(k=>up.push({c,ss:[],next:k.next.from,title:`${c.名稱}｜${k.name.replace(/班$/,'')}`,tag:own||'報名中',when:`${k.next.name}　${dateTxt(k.next.from)}– ${k.next.to}`,
    where:[k.time,k.place].filter(Boolean).join('｜'),plans:[main,one!==main&&one].filter(Boolean)}));return}}
- if(!ss.length&&shown&&tpl=='private'){up.push({c,ss:[],next:null,title:c.名稱,tag:own||'報名中',when:'上課時間與老師約定',
+ if(!ss.length&&shown&&tpl=='private'){up.push({c,ss:[],next:null,title:`${(D.type(c.類型)||{}).名稱||c.名稱}｜客製化時間與內容`,tag:own||'報名中',when:'上課時間與老師約定',
    where:[c.上課方式,c.時長].filter(Boolean).join('｜'),plans:D.plansOf(c)});return}
  if(ss.length)up.push({c,ss,next:ss[0].d});
  else if(own=='報名中'||own=='即將開放')up.push({c,ss:[],next:null})});
 up.sort((a,b)=>(a.next||9e15)-(b.next||9e15));
 const list=document.getElementById('upList'),flt=document.getElementById('upFilter');
-function card(x){const {c,ss}=x;const t=D.type(c.類型);const a=el('a','ucard');a.href=D.link(c);a.dataset.type=D.kind(c.類型);
+function card(x){const {c,ss}=x;const a=el('a','ucard');a.href=D.link(c);a.dataset.type=D.kind(c.類型);
  const sts=ss.map(status);const st=ss.length?(sts.find(OPEN)||sts[0]):status(c);
- const top=el('div','utop');top.append(el('span','kind',t?t.名稱:'課程'),el('span','tag2'+(OPEN(st)?'':' off'),st));a.append(top);
- a.append(el('h3','',x.title||D.titleOf(c,ss)));
+ const top=el('div','utop');top.append(el('span','tag2'+(OPEN(st)?'':' off'),st));a.append(top);
+ a.append(el('h3','',x.title||D.headOf(c,ss)));
  if(x.when){top.lastChild.textContent=x.tag;top.lastChild.className='tag2';a.append(el('p','udates',x.when));if(x.where)a.append(el('p','m',x.where));
   if(x.plans.length){const pe=el('div','price');pe.append(el('b','',money(MO.num(x.plans[0].價格))));x.plans.forEach((p,i)=>pe.append(el('span','',planTxt(p,!i))));a.append(pe)}}
  else if(ss.length){a.append(el('p','udates',ss.slice(0,4).map(s=>dateTxt(s.d)).join('・')+(ss.length>4?` 等 ${ss.length} 場`:'')));
@@ -68,7 +68,7 @@ if(D.types.length>1){flt.hidden=false;const mk=(v,l)=>{const b=el('button','chip
 renderUp('');
 /* hero 下一堂課 */
 const nx=up.find(x=>x.next);if(nx){const n=document.getElementById('next');n.hidden=false;n.append('下一堂課　');
- const a=el('a','',`${dateTxt(nx.next)}${nx.title?nx.c.名稱+' '+nx.title:D.titleOf(nx.c,nx.ss.slice(0,1))}`);a.href=D.link(nx.c);n.append(a)}
+ const a=el('a','',`${dateTxt(nx.next)}${nx.title||D.headOf(nx.c,nx.ss.slice(0,1))}`);a.href=D.link(nx.c);n.append(a)}
 
 /* 6. 作品與課程紀錄：依「素材」分頁的分類篩選 */
 const gal=document.getElementById('gal'),gf=document.getElementById('galFilter');

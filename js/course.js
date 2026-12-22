@@ -84,7 +84,7 @@ function typePage(t,cs){const fake={名稱:t.名稱,簡介:t.簡介,封面圖:t.
  const i=band('info');head(i,t.英文||'Courses',t.代號=='workshop'?'近期工作坊':`${t.名稱}課程`);
  if(!cs.length){i.append(el('p','empty','目前沒有開放中的課程，新課程確定後會公布在這裡，也會在 IG 通知大家。'))}
  else{const l=el('div','ulist');cs.forEach(c=>{const ss=D.sessionsOf(c).filter(s=>s.d>=TODAY);const a=el('a','ucard');a.href=D.link(c);
-  const st=ss.length?(ss.map(status).find(OPEN)||status(ss[0])):status(c);const top=el('div','utop');top.append(el('span','kind',t.名稱),el('span','tag2'+(OPEN(st)?'':' off'),st));a.append(top,el('h3','',D.titleOf(c,ss)));
+  const st=ss.length?(ss.map(status).find(OPEN)||status(ss[0])):status(c);const top=el('div','utop');top.append(el('span','kind',t.名稱),el('span','tag2'+(OPEN(st)?'':' off'),st));a.append(top,el('h3','',t.代號=='workshop'?D.headOf(c,ss):D.titleOf(c,ss)));
   if(ss.length)a.append(el('p','udates',ss.slice(0,4).map(s=>dateTxt(s.d)).join('・')));else if(c.簡介)a.append(el('p','m',c.簡介));
   a.append(el('span','more','查看課程 →'));l.append(a)});i.append(l)}
  rulesAndFaq({代號:'',類型:t.代號})}

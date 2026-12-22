@@ -112,6 +112,8 @@ async function load(){
  D.sessionsOf=c=>D.sessions.filter(s=>s.course===c);
  /* 卡片標題：室內各場共用一個課程頁，所以用各場主題當標題 */
  D.titleOf=(c,ss)=>c.類型=='indoor'&&ss.length?([...new Set(ss.map(s=>(s.活動名稱||'').trim()).filter(Boolean))].join('、')||c.名稱):c.名稱;
+ /* 開課標題統一為「類型｜細節」。只影響顯示，試算表的活動名稱不用改（工作坊表單靠它對應場次） */
+ D.headOf=(c,ss)=>{const n=D.titleOf(c,ss);return c.類型=='indoor'?`室內工作坊｜${n}`:`寫生工作坊｜${n.replace(/寫生$/,'')||n}`};
  D.plansOf=c=>D.報名方案.filter(p=>p.課程代號&&p.課程代號==c.代號&&status(p)!='隱藏').sort(sortBy('排序'));
  D.themesOf=c=>D.課程主題.filter(p=>p.課程代號&&p.課程代號==c.代號).sort(sortBy('排序'));
  /* 適用：all＝全部；也可填類型代號或課程代號，多個用逗號分開 */
