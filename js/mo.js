@@ -76,20 +76,42 @@ function priceEl(s){const p=curPrice(s);if(!p)return null;const e=el('div','pric
  if(p.full){e.append(el('span','',`早鳥價・${md(p.until)} 前`),el('s','',`原價 ${money(p.full)}`))}return e}
 function seatEl(s){const n=num(s.剩餘名額);return status(s)=='報名中'&&n?el('span','seat',`開班成功・剩 ${n} 位`):null}
 
+/* 對外名稱統一：試算表仍是舊名稱時，讀進來就換成新名稱 */
+const rename=v=>typeof v=='string'?v.replace(/(常態|繪畫)?研習班/g,'成人繪畫班').replace(/(室內)?(主題)?工作坊/g,'工作坊').replace('家教、成人繪畫班或工作坊','成人繪畫班、家教或工作坊'):v;
+/* 課程類型的顯示順序（依模板） */
+const ORDER=['program','private','workshop'];
+const rank=t=>{const i=ORDER.indexOf(t.模板);return i<0?ORDER.length:i};
+
 async function load(){
  const names=Object.keys(TABS);const got=await Promise.all(names.map(tab));
- const D={};names.forEach((n,i)=>D[n]=got[i].rows);D.來源=Object.fromEntries(names.map((n,i)=>[n,got[i].src]));
+ const D={};names.forEach((n,i)=>D[n]=got[i].rows.map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,rename(v)]))));D.來源=Object.fromEntries(names.map((n,i)=>[n,got[i].src]));
  D.brand=Object.fromEntries(D.品牌.map(r=>[r.欄位,r.內容]));
- D.types=D.課程類型.filter(t=>t.顯示!='否').sort(sortBy('排序'));
- D.type=c=>D.types.find(t=>t.代號==c)||null;
+ D.types=D.課程類型.filter(t=>t.顯示!='否').sort(sortBy('排序')).sort((a,b)=>rank(a)-rank(b));
+ /* 對外統一叫「工作坊」：模板 workshop 的類型（戶外、室內）合併成一張卡、一個篩選。
+    課程原本的類型代號保留，因為兩者的規範與常見問題不同 */
+ const ws=D.types.filter(t=>t.模板=='workshop');const isWs=c=>c=='workshop'||ws.some(t=>t.代號==c);
+ if(ws.length){const one={...ws[0],代號:'workshop',名稱:'工作坊',英文:'Workshops',大類:'',簡介:'一次一個主題，走到戶外寫生，或在室內專心完成一件作品。'};
+  D.types=D.types.filter(t=>t===ws[0]||!ws.includes(t)).map(t=>t===ws[0]?one:t)}
+ D.kind=c=>isWs(c)?'workshop':(c||'');
+ D.type=c=>D.types.find(t=>t.代號==D.kind(c))||null;
  D.sessions=D.場次.map(s=>({...s,d:day(s.日期)})).filter(s=>s.d&&status(s)!='隱藏').map(s=>({...s,iso:iso(s.d)})).sort((a,b)=>a.d-b.d);
  D.courses=D.課程.filter(c=>(c.狀態||'').trim()!='隱藏').sort(sortBy('排序'));
- /* 場次對應課程：場次的「課程代號」或「活動名稱」=課程「名稱」。找不到課程的場次，自動建一個工作坊課程 */
- D.sessions.forEach(s=>{let c=D.courses.find(c=>(s.課程代號&&s.課程代號==c.代號)||((s.活動名稱||'').trim()&&(s.活動名稱||'').trim()==c.名稱));
-  if(!c){const nm=(s.活動名稱||'').trim()||s.地點||s.iso;c=D.courses.find(c=>c._auto&&c.名稱==nm);
-   if(!c){c={代號:'',名稱:nm,類型:s.類型||'',自備用具:s.自備物品||'',_auto:true};D.courses.push(c)}}
+ /* 場次對應課程。「類型」空白視為 outdoor。
+    1. 有填「課程代號」→ 該課程
+    2. 類型 indoor → 全部歸到室內工作坊課程（課程分頁中類型為 indoor 的課程），各場的「活動名稱」當主題名稱顯示
+    3. 其他 →「活動名稱」=課程「名稱」
+    找不到課程的場次，自動建一個工作坊課程 */
+ const typeOf=s=>((s.類型||'').trim().toLowerCase())||'outdoor';
+ D.sessions.forEach(s=>{s.類型=typeOf(s);const nm0=(s.活動名稱||'').trim();
+  let c=s.課程代號&&D.courses.find(c=>c.代號==s.課程代號);
+  if(!c&&s.類型=='indoor')c=D.courses.find(c=>c.類型=='indoor');
+  if(!c&&nm0)c=D.courses.find(c=>c.名稱==nm0&&c.類型!='indoor');
+  if(!c){const nm=s.類型=='indoor'?'工作坊':(nm0||s.地點||s.iso);c=D.courses.find(c=>c._auto&&c.名稱==nm);
+   if(!c){c={代號:'',名稱:nm,類型:s.類型,自備用具:s.自備物品||'',_auto:true};D.courses.push(c)}}
   s.course=c});
  D.sessionsOf=c=>D.sessions.filter(s=>s.course===c);
+ /* 卡片標題：室內各場共用一個課程頁，所以用各場主題當標題 */
+ D.titleOf=(c,ss)=>c.類型=='indoor'&&ss.length?([...new Set(ss.map(s=>(s.活動名稱||'').trim()).filter(Boolean))].join('、')||c.名稱):c.名稱;
  D.plansOf=c=>D.報名方案.filter(p=>p.課程代號&&p.課程代號==c.代號&&status(p)!='隱藏').sort(sortBy('排序'));
  D.themesOf=c=>D.課程主題.filter(p=>p.課程代號&&p.課程代號==c.代號).sort(sortBy('排序'));
  /* 適用：all＝全部；也可填類型代號或課程代號，多個用逗號分開 */
@@ -105,6 +127,15 @@ function applyBrand(b){
  document.querySelectorAll('[data-brand]').forEach(e=>{const v=b[e.dataset.brand];if(!v)return;e.textContent='';
   String(v).split('\n').forEach((l,i)=>{if(i)e.append(el('br'));e.append(l)})});
  document.querySelectorAll('[data-brand-href]').forEach(e=>{const v=safeUrl(b[e.dataset.brandHref]);if(v)e.href=v});}
+ 
+/* 手機選單：860px 以下用按鈕展開；點連結、點外面或按 Esc 會收起 */
+(function(){const b=document.querySelector('.menu-btn'),n=document.getElementById('siteNav');if(!b||!n)return;const bar=b.closest('.nav');
+ const set=o=>{bar.classList.toggle('open',o);b.setAttribute('aria-expanded',String(o));b.querySelector('.lb').textContent=o?'關閉':'選單'};
+ b.addEventListener('click',()=>set(!bar.classList.contains('open')));
+ n.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
+ document.addEventListener('click',e=>{if(!bar.contains(e.target))set(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bar.classList.contains('open')){set(false);b.focus()}});
+ matchMedia('(min-width:861px)').addEventListener('change',()=>set(false))})();
 
 window.MO={load,el,day,num,money,md,dateTxt,iso,safeUrl,safePath,rich,lines,status,OPEN,signupBtn,priceEl,curPrice,seatEl,applyBrand,TODAY,WD,sortBy};
 })();

@@ -23,18 +23,18 @@ D.courses.forEach(c=>{const ss=D.sessionsOf(c).filter(s=>s.d>=TODAY);
  else if(own=='報名中'||own=='即將開放')up.push({c,ss:[],next:null})});
 up.sort((a,b)=>(a.next||9e15)-(b.next||9e15));
 const list=document.getElementById('upList'),flt=document.getElementById('upFilter');
-function card({c,ss}){const t=D.type(c.類型);const a=el('a','ucard');a.href=D.link(c);a.dataset.type=c.類型||'';
+function card({c,ss}){const t=D.type(c.類型);const a=el('a','ucard');a.href=D.link(c);a.dataset.type=D.kind(c.類型);
  const sts=ss.map(status);const st=ss.length?(sts.find(OPEN)||sts[0]):status(c);
  const top=el('div','utop');top.append(el('span','kind',t?t.名稱:'課程'),el('span','tag2'+(OPEN(st)?'':' off'),st));a.append(top);
- a.append(el('h3','',c.名稱));
+ a.append(el('h3','',D.titleOf(c,ss)));
  if(ss.length){a.append(el('p','udates',ss.slice(0,4).map(s=>dateTxt(s.d)).join('・')+(ss.length>4?` 等 ${ss.length} 場`:'')));
   const s0=ss[0];const where=[s0.時間,s0.地點].filter(Boolean).join('｜');if(where)a.append(el('p','m',where));
   const ps=ss.map(curPrice).filter(Boolean);if(ps.length){const lo=Math.min(...ps.map(p=>p.now));const pe=el('div','price');pe.append(el('b','',money(lo)));
    if(ps.some(p=>p.full))pe.append(el('span','','早鳥價'));if(ss.length>1&&new Set(ps.map(p=>p.now)).size>1)pe.append(el('span','','起'));a.append(pe)}}
  else if(c.簡介)a.append(el('p','m',c.簡介));
  a.append(el('span','more','查看課程與報名 →'));return a}
-function renderUp(f){list.textContent='';const xs=up.filter(x=>!f||x.c.類型==f);
- if(!xs.length){const p=el('p','empty');if(f){p.append('這個類型目前沒有固定開課日期，');const a=el('a','','看看課程介紹');a.href=`course.html?t=${encodeURIComponent(f)}`;p.append(a,'。')}
+function renderUp(f){list.textContent='';const xs=up.filter(x=>!f||D.kind(x.c.類型)==f);
+ if(!xs.length){const p=el('p','empty');if(f){p.append('上課時間與報名方式，請見');const a=el('a','','課程介紹');a.href=`course.html?t=${encodeURIComponent(f)}`;p.append(a,'。')}
   else p.append('新課程規劃中，確定後會公布在這裡，也會在 IG 通知大家。');list.append(p);return}
  xs.forEach(x=>list.append(card(x)))}
 /* 篩選：列出所有課程類型；沒有開課的類型點了會提示並連到類型頁 */
@@ -44,7 +44,7 @@ if(D.types.length>1){flt.hidden=false;const mk=(v,l)=>{const b=el('button','chip
 renderUp('');
 /* hero 下一堂課 */
 const nx=up.find(x=>x.next);if(nx){const n=document.getElementById('next');n.hidden=false;n.append('下一堂課　');
- const a=el('a','',`${dateTxt(nx.next)}${nx.c.名稱}`);a.href=D.link(nx.c);n.append(a)}
+ const a=el('a','',`${dateTxt(nx.next)}${D.titleOf(nx.c,nx.ss.slice(0,1))}`);a.href=D.link(nx.c);n.append(a)}
 
 /* 6. 作品與課程紀錄：依「素材」分頁的分類篩選 */
 const gal=document.getElementById('gal'),gf=document.getElementById('galFilter');
@@ -67,7 +67,7 @@ gal.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();s
 const past=D.sessions.filter(s=>s.d<TODAY).reverse();
 if(past.length){const det=document.getElementById('past'),ul=det.querySelector('ul');det.hidden=false;
  det.querySelector('summary').textContent=`過往課程（${past.length}）`;
- past.forEach(s=>ul.append(el('li','',`${s.iso.replace(/-/g,'/')}　${s.course.名稱}${s.地點?'｜'+s.地點:''}`)))}
+ past.forEach(s=>ul.append(el('li','',`${s.iso.replace(/-/g,'/')}　${(s.活動名稱||'').trim()||s.course.名稱}${s.地點?'｜'+s.地點:''}`)))}
 
 /* 7. 常見問題：適用 all 的題目 */
 const fl=document.getElementById('faqList');D.faqsOf(null).forEach(q=>{const d=el('details');d.append(el('summary','',q.問題),rich(q.回答));fl.append(d)});
