@@ -377,9 +377,10 @@ footer{background:var(--teal-dark);color:color-mix(in srgb,var(--on-dark) 60%,tr
   .hero .cta{margin-top:22px}
   .hero .cta .btn.gold{flex:1}
   .hero .cta .btn.ghost{display:none}
-  .next{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 14px;border:1px solid color-mix(in srgb,var(--gold-light) 45%,transparent);font-size:13px}
-  .next a{text-decoration:none}
-  .next a::after{content:" →";color:var(--gold-light)}
+  .next{position:relative;margin-top:14px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 44px 10px 14px;border:1px solid color-mix(in srgb,var(--gold-light) 45%,transparent);font-size:13px}
+  .next a{display:block;min-height:0;font-size:15px;line-height:1.6;text-decoration:none;word-break:keep-all;overflow-wrap:anywhere}   /* 標籤一行、課名一行；箭頭獨立在右側，整個框都可點 */
+  .next a::before{content:"";position:absolute;inset:0}
+  .next a::after{content:"→";position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--gold-light);font-size:16px}
   .types{grid-template-columns:minmax(0,1fr);gap:12px}
   .tcard{flex-direction:row}
   .tcard .ph{flex:0 0 112px}.tcard .ph::after{inset:5px}.tcard .ph img{height:100%;aspect-ratio:auto;min-height:150px}
