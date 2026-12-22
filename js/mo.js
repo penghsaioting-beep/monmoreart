@@ -13,7 +13,8 @@ const TABS={
  報名方案:{gid:105,key:'方案'},
  課程規範:{gid:106,key:'標題'},
  常見問題:{gid:107,key:'問題'},
- 素材:{gid:108,key:'路徑'}};
+ 素材:{gid:108,key:'路徑'},
+ 成人班狀態:{gid:109,key:'自動狀態'}};
 const EARLY_DAYS=21;               /* 早鳥截止留空：課程日期前 3 週 */
 const WD='日一二三四五六';
 
@@ -56,16 +57,19 @@ function rich(text,{list=true}={}){const f=document.createDocumentFragment();
  return f}
 const lines=t=>String(t||'').split(/[\n、;；]+/).map(x=>x.trim()).filter(Boolean);
 
-/* 狀態：報名中／即將開放／已額滿／已截止／已取消／延期／洽詢／隱藏 */
-const status=s=>{let st=(s.狀態||'').trim()||'報名中';
- const dl=day(s.報名截止);if(st=='報名中'&&dl&&TODAY>dl)st='已截止';return st};
-const OPEN=st=>st=='報名中';
+/* 對外顯示三種狀態：招生中／已開班／登記候補（由報名系統自動更新，老師也可手動指定）。
+   其他：即將開放／已截止／已取消／延期／洽詢／隱藏。舊的「報名中」「已額滿」仍可辨識 */
+const SAME={報名中:'招生中',已額滿:'登記候補'};
+const canon=v=>{const t=String(v||'').trim();return SAME[t]||t};
+const status=s=>{let st=canon(s.狀態)||'招生中';
+ const dl=day(s.報名截止);if(OPEN(st)&&dl&&TODAY>dl)st='已截止';return st};
+const OPEN=st=>st=='招生中'||st=='已開班';
 
 function signupBtn(s,brand,{small=false,label}={}){const st=status(s),link=safeUrl(s.報名連結),ig=brand.Instagram;
  const b=el('a','btn '+(small?'sm ':'')+'gold');const ext=u=>{b.href=u;b.target='_blank';b.rel='noopener'};
- if(st=='報名中'){if(link){ext(link);b.textContent=label||'填寫報名表單'}else if(ig){ext(ig);b.textContent='IG 私訊報名'}else{b.setAttribute('aria-disabled','true');b.textContent='報名即將開放'}}
+ if(OPEN(st)){if(link){ext(link);b.textContent=label||'填寫報名表單'}else if(ig){ext(ig);b.textContent='IG 私訊報名'}else{b.setAttribute('aria-disabled','true');b.textContent='報名即將開放'}}
  else if(st=='洽詢'){const u=link||safeUrl(brand.諮詢連結)||ig;if(u){ext(u);b.className='btn '+(small?'sm ':'')+'wait';b.textContent=small?'諮詢':'預約諮詢'}}
- else if(st=='已額滿'&&link){ext(link);b.className='btn '+(small?'sm ':'')+'wait';b.textContent=small?'登記候補':'額滿・登記候補'}
+ else if(st=='登記候補'&&(link||ig)){ext(link||ig);b.className='btn '+(small?'sm ':'')+'wait';b.textContent='登記候補'}
  else{b.removeAttribute('href');b.setAttribute('aria-disabled','true');b.textContent={即將開放:small?'即將開放':'報名即將開放'}[st]||st}
  return b}
 
@@ -74,7 +78,8 @@ function curPrice(s){const full=num(s.原價),eb=num(s.早鳥價);if(!full&&!eb)
  if(eb&&full&&eb<full&&TODAY<=ebEnd(s))return {now:eb,full,until:ebEnd(s)};return {now:full||eb}}
 function priceEl(s){const p=curPrice(s);if(!p)return null;const e=el('div','price');/* 和首頁一致：主要價格是原價，早鳥價寫在後面 */
  e.append(el('b','',money(p.full||p.now)));if(p.full)e.append(el('span','',`早鳥 ${money(p.now)}（${md(p.until)} 前）`));return e}
-function seatEl(s){const n=num(s.剩餘名額);return status(s)=='報名中'&&n?el('span','seat',`開班成功・剩 ${n} 位`):null}
+/* 狀態文字：不顯示報名人數 */
+const statusEl=st=>el('span','st'+(OPEN(st)?'':' off'),st);
 
 /* 對外名稱統一：試算表仍是舊名稱時，讀進來就換成新名稱 */
 const rename=v=>typeof v=='string'?v.replace(/(常態|繪畫)?研習班/g,'成人繪畫班').replace(/(室內)?(主題)?工作坊/g,'工作坊').replace('家教、成人繪畫班或工作坊','成人繪畫班、家教或工作坊'):v;
@@ -118,12 +123,14 @@ async function load(){
  /* 「2/24」沒有寫年份：離今天超過 120 天以前的，視為明年 */
  const near=t=>{const m=t.match(/(\d{1,2})\/(\d{1,2})/);if(!m)return null;let d=new Date(TODAY.getFullYear(),m[1]-1,+m[2]);
   if(TODAY-d>120*864e5)d=new Date(TODAY.getFullYear()+1,m[1]-1,+m[2]);return d};
+ /* 成人班各期狀態：「成人班狀態」分頁的手動狀態優先，空白時用自動狀態 */
+ const termSt=(name,d)=>{const r=D.成人班狀態.find(x=>x.班級==name&&(day(x.開課日)||0)-d==0);return r&&(canon(r.手動狀態)||canon(r.自動狀態))||'招生中'};
  D.classesOf=c=>{const out=[];let group=[],open=false;
   String(c.課程規劃||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(l=>{
    const h=l.match(/^\*\*(.+?)｜(.+?)\*\*$/);
    if(h){if(!open)group=[];open=true;const k={name:h[1].trim(),time:h[2].trim(),terms:[]};group.push(k);out.push(k);return}
    open=false;[...l.matchAll(/(第[一二三四五六七八九十]+期)\s*(\d{1,2}\/\d{1,2})[–\-～~](\d{1,2}\/\d{1,2})(?:（([^）]*停課)）)?/g)].forEach(m=>{
-    const from=near(m[2]);if(from)group.forEach(k=>k.terms.push({name:m[1],from,fromTxt:m[2],to:m[3],off:m[4]||''}))})});
+    const from=near(m[2]);if(from)group.forEach(k=>k.terms.push({name:m[1],from,fromTxt:m[2],to:m[3],off:m[4]||'',st:termSt(k.name,from)}))})});
   const places=String(c.地點||'').split(/\n+/);
   out.forEach(k=>{const l=places.find(x=>x.split('：')[0].includes(k.name));k.addr=l?l.split('：').slice(1).join('：').trim():'';k.place=k.addr.split('（')[0].trim();
    k.next=k.terms.filter(t=>t.from>=TODAY).sort((a,b)=>a.from-b.from)[0]});
@@ -157,5 +164,5 @@ function applyBrand(b){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bar.classList.contains('open')){set(false);b.focus()}});
  matchMedia('(min-width:861px)').addEventListener('change',()=>set(false))})();
 
-window.MO={load,el,day,num,money,md,dateTxt,iso,safeUrl,safePath,rich,lines,status,OPEN,signupBtn,priceEl,curPrice,seatEl,applyBrand,TODAY,WD,sortBy};
+window.MO={load,el,day,num,money,md,dateTxt,iso,safeUrl,safePath,rich,lines,status,OPEN,signupBtn,priceEl,curPrice,statusEl,applyBrand,TODAY,WD,sortBy};
 })();

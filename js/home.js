@@ -16,27 +16,27 @@ D.types.forEach(t=>{const a=el('a','tcard');a.href=`course.html?t=${encodeURICom
  if(t.簡介)b.append(el('p','',t.簡介));b.append(el('span','more','了解課程 →'));a.append(b);tl.append(a)});
 
 /* 3. 近期課程：
-   工作坊：有未來場次的課程，或課程本身標「報名中／即將開放」
+   工作坊：有未來場次的課程，或課程本身標「招生中／即將開放」
    成人繪畫班：從「課程」分頁的課程規劃讀出各班與各期日期，每班一張卡，顯示下一個開課的期別
    家教課：沒有固定日期，排在最後 */
 const up=[];
 const classesOf=c=>D.classesOf(c).filter(k=>k.next);
 D.courses.forEach(c=>{const ss=D.sessionsOf(c).filter(s=>s.d>=TODAY);
- const own=(c.狀態||'').trim();const tpl=(D.type(c.類型)||{}).模板;const shown=!['已截止','已取消','延期'].includes(own);
+ const own=c.狀態?status(c):'';const tpl=(D.type(c.類型)||{}).模板;const shown=!['已截止','已取消','延期'].includes(own);
  if(!ss.length&&shown&&tpl=='program'){const ks=classesOf(c);if(ks.length){const ps=D.plansOf(c);const main=ps.find(p=>p.方案=='單期')||ps[0];
-  ks.forEach(k=>up.push({c,ss:[],link:D.classLink(c,k),next:k.next.from,title:`${c.名稱}｜${k.name.replace(/班$/,'')}`,tag:own||'報名中',when:`${k.next.name}　${dateTxt(k.next.from)}– ${k.next.to}`,
+  ks.forEach(k=>up.push({c,ss:[],link:D.classLink(c,k),next:k.next.from,title:`${c.名稱}｜${k.name.replace(/班$/,'')}`,tag:!own||OPEN(own)?k.next.st:own,when:`${k.next.name}　${dateTxt(k.next.from)}– ${k.next.to}`,
    where:[k.time,k.place].filter(Boolean).join('｜'),plans:[main].filter(Boolean)}));return}}
- if(!ss.length&&shown&&tpl=='private'){up.push({c,ss:[],next:null,title:`${(D.type(c.類型)||{}).名稱||c.名稱}｜客製化時間與內容`,tag:own||'報名中',when:'上課時間與老師約定',
+ if(!ss.length&&shown&&tpl=='private'){up.push({c,ss:[],next:null,title:`${(D.type(c.類型)||{}).名稱||c.名稱}｜客製化時間與內容`,tag:own||'招生中',when:'上課時間與老師約定',
    where:[c.上課方式,c.時長].filter(Boolean).join('｜'),plans:D.plansOf(c)});return}
  if(ss.length)up.push({c,ss,next:ss[0].d});
- else if(own=='報名中'||own=='即將開放')up.push({c,ss:[],next:null})});
+ else if(OPEN(own)||own=='即將開放')up.push({c,ss:[],next:null})});
 up.sort((a,b)=>(a.next||9e15)-(b.next||9e15));
 const list=document.getElementById('upList'),flt=document.getElementById('upFilter');
 function card(x){const {c,ss}=x;const a=el('a','ucard');a.href=x.link||D.link(c);a.dataset.type=D.kind(c.類型);
  const sts=ss.map(status);const st=ss.length?(sts.find(OPEN)||sts[0]):status(c);
  const top=el('div','utop');top.append(el('span','tag2'+(OPEN(st)?'':' off'),st));a.append(top);
  a.append(el('h3','',x.title||D.headOf(c,ss)));
- if(x.when){top.lastChild.textContent=x.tag;top.lastChild.className='tag2';a.append(el('p','udates',x.when));if(x.where)a.append(el('p','m',x.where));
+ if(x.when){top.lastChild.textContent=x.tag;top.lastChild.className='tag2'+(OPEN(x.tag)?'':' off');a.append(el('p','udates',x.when));if(x.where)a.append(el('p','m',x.where));
   if(x.plans.length){const pe=el('div','price');pe.append(el('b','',money(MO.num(x.plans[0].價格))));pe.append(el('span','',x.plans[0].單位||''));a.append(pe)}}
  else if(ss.length){a.append(el('p','udates',ss.slice(0,4).map(s=>dateTxt(s.d)).join('・')+(ss.length>4?` 等 ${ss.length} 場`:'')));
   const s0=ss[0];const where=[s0.時間,s0.地點].filter(Boolean).join('｜');if(where)a.append(el('p','m',where));

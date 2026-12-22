@@ -2,7 +2,7 @@
    private＝家教課、program＝成人繪畫班、workshop＝工作坊（戶外與室內共用）
    網址：course.html?c=課程代號（成人班可加 &k=時段名稱）｜?t=類型代號（列出該類型課程）｜?n=活動名稱（沒有課程代號的場次） */
 (async()=>{
-const {el,dateTxt,status,OPEN,signupBtn,priceEl,seatEl,rich,lines,safeUrl,safePath,num,money,TODAY}=MO;
+const {el,dateTxt,status,OPEN,signupBtn,priceEl,statusEl,rich,lines,safeUrl,safePath,num,money,TODAY}=MO;
 const D=await MO.load();const B=D.brand;MO.applyBrand(B);
 const P=new URLSearchParams(location.search);const page=document.getElementById('page');page.textContent='';
 const TBD='詳細內容整理中，歡迎透過 Instagram 詢問老師。';
@@ -31,8 +31,8 @@ function stepsBox(xs){const o=el('ol','steps');o.setAttribute('aria-label','報�
 /* 報名方案的日期（成人班選好時段後才顯示）：單期列出還沒開始的各期，三期同報列出全部三期；停課日寫在該期後面 */
 function planDates(k,p){const all=/^三期/.test(p.方案);if(!k||(!all&&p.方案!='單期'))return null;
  const ts=all?k.terms:k.terms.filter(t=>t.from>=TODAY);if(!ts.length)return null;const ul=el('ul','pdates');
- const row=(n,d,off)=>{const li=el('li');li.append(el('span','n',n),el('span','',d));if(off)li.append(el('span','off',off));ul.append(li)};
- ts.forEach(t=>row(t.name,`${t.fromTxt}–${t.to}`,t.off&&`（${t.off}）`));
+ const row=(n,d,off,st)=>{const li=el('li');li.append(el('span','n',n),el('span','',d));if(st)li.append(statusEl(st));if(off)li.append(el('span','off',off));ul.append(li)};
+ ts.forEach(t=>row(t.name,`${t.fromTxt}–${t.to}`,t.off&&`（${t.off}）`,!all&&t.st));
  return ul}
 /* 把選好的時段帶進成人班表單的「上課班級」；選項文字若對不上，表單只是不預選，不影響報名 */
 const CLASS_ENTRY='entry.2054362357';
@@ -46,8 +46,8 @@ function slotNav(c,ks,cur){const n=el('nav','slots');n.setAttribute('aria-label'
 function sessionsBox(ss,all){const box=el('div','sbox');if(!ss.length){box.append(el('p','empty','目前沒有開放報名的場次，新場次確定後會公布在這裡。'));return box}
  const ul=el('ul','slist');ss.forEach(x=>{const li=el('li');li.id=x.iso;const w=el('div','w');w.append(el('span','dd',dateTxt(x.d)));
   const th=(x.活動名稱||'').trim();if(th&&x.course&&th!=x.course.名稱)w.append(el('span','th',th));
-  const sub=[x.時間,x.名額&&`${x.名額} 人`,!OPEN(status(x))&&status(x)].filter(Boolean).join('・');if(sub)w.append(el('span','tt',sub));
-  if(x.備註)w.append(el('span','tt',x.備註));const pr=priceEl(x);if(pr)w.append(pr);const se=seatEl(x);if(se)w.append(se);
+  if(x.時間)w.append(el('span','tt',x.時間));
+  if(x.備註)w.append(el('span','tt',x.備註));const pr=priceEl(x);if(pr)w.append(pr);if(OPEN(status(x)))w.append(statusEl(status(x)));/* 其他狀態由按鈕文字表示 */
   li.append(w,signupBtn(x,B,{small:true,label:'填寫報名表單'}));ul.append(li)});box.append(ul);return box}
 function pastBox(ps){if(!ps.length)return null;const d=el('details','past');d.append(el('summary','',`過往場次（${ps.length}）`));const ul=el('ul');
  ps.forEach(s=>{const th=(s.活動名稱||'').trim();ul.append(el('li','',`${s.iso.replace(/-/g,'/')}${th&&s.course&&th!=s.course.名稱?'　'+th:''}${s.地點?'｜'+s.地點:''}`))});d.append(ul);return d}
@@ -92,6 +92,7 @@ function program(c,t){const plans=D.plansOf(c),themes=D.themesOf(c),ss=D.session
  else head(j,'Registration','報名方案','可以報名單堂、單期或三期。');
  if(plans.length)j.append(stepsBox(['選時段','填表並匯款','老師確認']));
  j.append(plans.length?plansBox(c,plans,k,pick):tbd());
+ if(k&&k.terms.some(t=>t.from>=TODAY&&t.st=='登記候補'))j.append(el('p','waitnote','標示「登記候補」的期別，請私訊 MO 老師登記（LINE ID：ap8532）。'));
  const i=band('info');
  if(!ks.length&&c.課程規劃)i.append(block('開課日期與時段',rich(c.課程規劃)));
  if(themes.length){const ol=el('ol','themes');themes.forEach((x,n)=>{const li=el('li');li.append(el('span','no',x.序||String(n+1).padStart(2,'0')));
