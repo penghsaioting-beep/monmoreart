@@ -293,6 +293,18 @@ footer{background:var(--teal-dark);color:color-mix(in srgb,var(--on-dark) 60%,tr
 .plan{background:var(--card);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:6px}
 .plan h3{margin:0;font-size:20px}
 .plan p,.plan ul{color:var(--mute);font-size:14px}
+@media(min-width:861px){.plans.three{grid-template-columns:repeat(3,1fr)}}
+.plan ul{list-style:none;margin:0;padding:0}
+.plan .pdates{list-style:none;margin:4px 0 0;padding:10px 0 0;border-top:1px solid var(--line);color:var(--ink);line-height:1.8}
+.pdates li{display:flex;flex-wrap:wrap;gap:0 10px}
+.pdates .n{color:var(--mute);min-width:3.2em}
+.pdates .off{color:var(--mute)}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slots a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;font-size:14px;line-height:1.6}
+.slots a b{font-size:17px}
+.slots a[aria-current]{background:#2f4a48;border-color:#2f4a48;color:#fff}
+.subhead{margin:36px 0 16px;font-size:22px}
+@media(max-width:560px){.slots{gap:8px}.slots a{padding:12px 6px;text-align:center;font-size:12.5px}.slots a b{font-size:15px}}
 .plan .price{margin-top:auto;padding-top:8px}
 .plan .btn{margin-top:12px}
 .ask{font-size:15px!important;color:var(--mute)!important;letter-spacing:.06em}
