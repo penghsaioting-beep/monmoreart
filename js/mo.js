@@ -63,7 +63,7 @@ const OPEN=st=>st=='報名中';
 
 function signupBtn(s,brand,{small=false,label}={}){const st=status(s),link=safeUrl(s.報名連結),ig=brand.Instagram;
  const b=el('a','btn '+(small?'sm ':'')+'gold');const ext=u=>{b.href=u;b.target='_blank';b.rel='noopener'};
- if(st=='報名中'){if(link){ext(link);b.textContent=label||(small?'報名':'填寫報名表單')}else if(ig){ext(ig);b.textContent=small?'IG 報名':'IG 私訊報名'}else{b.setAttribute('aria-disabled','true');b.textContent='報名即將開放'}}
+ if(st=='報名中'){if(link){ext(link);b.textContent=label||'填寫報名表單'}else if(ig){ext(ig);b.textContent='IG 私訊報名'}else{b.setAttribute('aria-disabled','true');b.textContent='報名即將開放'}}
  else if(st=='洽詢'){const u=link||safeUrl(brand.諮詢連結)||ig;if(u){ext(u);b.className='btn '+(small?'sm ':'')+'wait';b.textContent=small?'諮詢':'預約諮詢'}}
  else if(st=='已額滿'&&link){ext(link);b.className='btn '+(small?'sm ':'')+'wait';b.textContent=small?'登記候補':'額滿・登記候補'}
  else{b.removeAttribute('href');b.setAttribute('aria-disabled','true');b.textContent={即將開放:small?'即將開放':'報名即將開放'}[st]||st}
@@ -72,8 +72,8 @@ function signupBtn(s,brand,{small=false,label}={}){const st=status(s),link=safeU
 const ebEnd=s=>day(s.早鳥截止)||new Date(s.d.getFullYear(),s.d.getMonth(),s.d.getDate()-EARLY_DAYS);
 function curPrice(s){const full=num(s.原價),eb=num(s.早鳥價);if(!full&&!eb)return null;
  if(eb&&full&&eb<full&&TODAY<=ebEnd(s))return {now:eb,full,until:ebEnd(s)};return {now:full||eb}}
-function priceEl(s){const p=curPrice(s);if(!p)return null;const e=el('div','price');e.append(el('b','',money(p.now)));
- if(p.full){e.append(el('span','',`早鳥價・${md(p.until)} 前`),el('s','',`原價 ${money(p.full)}`))}return e}
+function priceEl(s){const p=curPrice(s);if(!p)return null;const e=el('div','price');/* 和首頁一致：主要價格是原價，早鳥價寫在後面 */
+ e.append(el('b','',money(p.full||p.now)));if(p.full)e.append(el('span','',`早鳥 ${money(p.now)}（${md(p.until)} 前）`));return e}
 function seatEl(s){const n=num(s.剩餘名額);return status(s)=='報名中'&&n?el('span','seat',`開班成功・剩 ${n} 位`):null}
 
 /* 對外名稱統一：試算表仍是舊名稱時，讀進來就換成新名稱 */
@@ -144,6 +144,8 @@ async function load(){
 function applyBrand(b){
  document.querySelectorAll('[data-brand]').forEach(e=>{const v=b[e.dataset.brand];if(!v)return;e.textContent='';
   String(v).split('\n').forEach((l,i)=>{if(i)e.append(el('br'));e.append(l)})});
+ /* 老師在管理頁換過的照片；新照片讀不到時保留原本的 */
+ document.querySelectorAll('[data-photo]').forEach(e=>{const v=safePath(b[e.dataset.photo]);if(!v||v==e.getAttribute('src'))return;const n=new Image();n.onload=()=>{e.src=v;e.alt=b[e.dataset.photo+' 說明']||''};n.src=v});
  document.querySelectorAll('[data-brand-href]').forEach(e=>{const v=safeUrl(b[e.dataset.brandHref]);if(v)e.href=v});}
  
 /* 手機選單：860px 以下用按鈕展開；點連結、點外面或按 Esc 會收起 */

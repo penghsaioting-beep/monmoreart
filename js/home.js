@@ -60,12 +60,14 @@ const nx=up.find(x=>x.next);if(nx){const n=document.getElementById('next');n.hid
 
 /* 6. 作品與課程紀錄：依「素材」分頁的分類篩選 */
 const gal=document.getElementById('gal'),gf=document.getElementById('galFilter');
-const assets=D.素材.filter(r=>safePath(r.路徑)&&/\.(jpe?g|png|webp|gif)$/i.test(r.路徑)).sort(MO.sortBy('排序'));
+const assets=D.素材.filter(r=>r.狀態!='隱藏'&&safePath(r.路徑)&&(/\.(jpe?g|png|webp|gif)$/i.test(r.路徑)||/^https:\/\/lh3\.googleusercontent\.com\/d\//.test(r.路徑)))
+ .sort(MO.sortBy('排序')).sort((a,b)=>(b.日期||'').localeCompare(a.日期||''));   /* 有日期的紀錄排前面，新的在先 */
 const CATS=['老師作品','學員作品','課程紀錄'];
 function renderGal(cat){gal.textContent='';assets.filter(r=>!cat||r.分類==cat).forEach(r=>{
  const img=el('img');img.src=safePath(r.路徑);img.alt=r.說明||'';img.loading='lazy';
  let box;if(r.框=='郵票'){box=el('div','st');const i=el('div');i.append(img);box.append(i)}else{box=el('div','ph');box.append(img)}
- const fig=el('figure','gi');fig.append(box);if(r.分類)fig.append(el('figcaption','',r.分類));gal.append(fig)});gal.scrollLeft=0}
+ const fig=el('figure','gi');fig.append(box);const cap=[r.分類,(r.日期||'').replace(/-/g,'/')].filter(Boolean).join('・');if(cap||r.文字){const fc=el('figcaption','',cap);if(r.文字)fc.append(el('p','gt',r.文字));fig.append(fc)}
+ img.onerror=()=>fig.remove();gal.append(fig)});gal.scrollLeft=0}
 const cats=CATS.filter(c=>assets.some(r=>r.分類==c));
 if(cats.length>1){gf.hidden=false;const mk=(v,l)=>{const b=el('button','chip',l);b.type='button';b.setAttribute('aria-pressed',String(!v));
   b.onclick=()=>{gf.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');renderGal(v)};gf.append(b)};
