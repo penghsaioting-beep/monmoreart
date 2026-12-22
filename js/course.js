@@ -61,7 +61,7 @@ function privateLesson(c,t){const plans=D.plansOf(c);heroOf(c,t,'#plans','方案
  L.append(block('適合對象',c.適合對象?rich(c.適合對象):tbd()));
  const box=info([['上課方式',c.上課方式],['時長',c.時長],['人數',c.人數],['地點',c.地點],['費用',c.費用說明],['課程材料',c.材料],['自備用具',c.自備用具],['注意事項',c.注意事項]]);
  if(box){box.querySelector('h3').textContent='上課規格';R.append(box)}
- const j=band('','plans');head(j,'Plans','方案與預約諮詢','填寫預約表單或私訊老師，確認上課時間與學習目標。');
+ const j=band('','plans');head(j,'Plans','方案與預約','填寫預約表單或私訊老師，確認上課時間與學習目標。');
  if(plans.length)j.append(plansBox(c,plans));else{j.append(tbd());const cta=el('div','cta');cta.append(signupBtn({...c,狀態:c.狀態||'洽詢'},B));j.append(cta)}
  rulesAndFaq(c)}
 
