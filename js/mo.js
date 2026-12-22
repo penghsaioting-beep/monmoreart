@@ -83,24 +83,32 @@ const statusEl=st=>el('span','st'+(OPEN(st)?'':' off'),st);
 
 /* 對外名稱統一：試算表仍是舊名稱時，讀進來就換成新名稱 */
 const rename=v=>typeof v=='string'?v.replace(/(常態|繪畫)?研習班/g,'成人繪畫班').replace(/(室內)?(主題)?工作坊/g,'工作坊').replace('家教、成人繪畫班或工作坊','成人繪畫班、家教或工作坊'):v;
-/* 課程類型的顯示順序（依模板） */
-const ORDER=['program','private','workshop'];
-const rank=t=>{const i=ORDER.indexOf(t.模板);return i<0?ORDER.length:i};
+
+/* 老師管理頁的發布前預覽：網址有 pv=1 而且放在管理頁裡時，用管理頁傳來的草稿顯示。一般訪客不受影響 */
+const PV=/[?&]pv=1(&|$)/.test(location.search)&&window.parent!==window;
+const okFrom=o=>/^https:\/\/[\w-]+\.googleusercontent\.com$/.test(o)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
+const draft=PV?new Promise(ok=>{addEventListener('message',e=>{if(e.source===parent&&okFrom(e.origin)&&e.data&&e.data.moDraft)ok(e.data.moDraft)});parent.postMessage('mo-preview-ready','*');setTimeout(()=>ok(null),8000)}):null;
+function showDraft(d){document.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()},true);   /* 預覽時不離開這一頁 */
+ let n=0;const t=setInterval(()=>{const x=d.open?[...document.querySelectorAll('details')].find(e=>e.firstElementChild&&e.firstElementChild.textContent===d.open):d.at?document.querySelector(d.at):null;
+  if(x){if(d.open)x.open=true;x.scrollIntoView({block:d.open?'center':'start',behavior:'instant'})}if(++n>12||(!d.open&&!d.at))clearInterval(t)},250)}
 
 async function load(){
  const names=Object.keys(TABS);const got=await Promise.all(names.map(tab));
+ const dr=await draft;if(dr){names.forEach((n,i)=>{if(Array.isArray(dr.tabs[n]))got[i]={rows:dr.tabs[n],src:'draft'}});showDraft(dr)}
  const D={};names.forEach((n,i)=>D[n]=got[i].rows.map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,rename(v)]))));D.來源=Object.fromEntries(names.map((n,i)=>[n,got[i].src]));
  D.brand=Object.fromEntries(D.品牌.map(r=>[r.欄位,r.內容]));
- D.types=D.課程類型.filter(t=>t.顯示!='否').sort(sortBy('排序')).sort((a,b)=>rank(a)-rank(b));
+ D.types=D.課程類型.filter(t=>t.顯示!='否').sort(sortBy('排序'));   /* 順序由老師在管理頁調整 */
  /* 對外統一叫「工作坊」：模板 workshop 的類型（戶外、室內）合併成一張卡、一個篩選。
     課程原本的類型代號保留，因為兩者的規範與常見問題不同 */
  const ws=D.types.filter(t=>t.模板=='workshop');const isWs=c=>c=='workshop'||ws.some(t=>t.代號==c);
- if(ws.length){const one={...ws[0],代號:'workshop',名稱:'工作坊',英文:'Workshops',大類:'',簡介:'一次一個主題，走到戶外寫生，或在室內專心完成一件作品。'};
+ if(ws.length){const one={...ws[0],代號:'workshop',名稱:'工作坊',英文:'Workshops',大類:'',簡介:D.brand.工作坊簡介||'一次一個主題，走到戶外寫生，或在室內專心完成一件作品。'};
   D.types=D.types.filter(t=>t===ws[0]||!ws.includes(t)).map(t=>t===ws[0]?one:t)}
  D.kind=c=>isWs(c)?'workshop':(c||'');
  D.type=c=>D.types.find(t=>t.代號==D.kind(c))||null;
  D.sessions=D.場次.map(s=>({...s,d:day(s.日期)})).filter(s=>s.d&&status(s)!='隱藏').map(s=>({...s,iso:iso(s.d)})).sort((a,b)=>a.d-b.d);
- D.courses=D.課程.filter(c=>(c.狀態||'').trim()!='隱藏').sort(sortBy('排序'));
+ /* 成人班、家教課的類型設為不顯示時，課程也一起隱藏 */
+ const offType=D.課程類型.filter(t=>t.顯示=='否'&&t.模板!='workshop').map(t=>t.代號);
+ D.courses=D.課程.filter(c=>(c.狀態||'').trim()!='隱藏'&&!offType.includes(c.類型)).sort(sortBy('排序'));
  /* 場次對應課程。「類型」空白視為 outdoor。
     1. 有填「課程代號」→ 該課程
     2. 類型 indoor → 全部歸到室內工作坊課程（課程分頁中類型為 indoor 的課程），各場的「活動名稱」當主題名稱顯示
@@ -140,8 +148,8 @@ async function load(){
  /* 適用：all＝全部；也可填類型代號或課程代號，多個用逗號分開 */
  const scope=r=>(r.適用||'').split(/[,，、\s]+/).filter(Boolean);
  const forCourse=(r,c)=>scope(r).some(a=>a==c.代號||a==c.類型);
- D.policiesOf=c=>D.課程規範.filter(r=>scope(r).includes('all')||forCourse(r,c)).sort(sortBy('排序'));
- D.faqsOf=c=>D.常見問題.filter(r=>c?forCourse(r,c):scope(r).includes('all')).sort(sortBy('排序'));
+ D.policiesOf=c=>D.課程規範.filter(r=>r.狀態!='隱藏').filter(r=>scope(r).includes('all')||forCourse(r,c)).sort(sortBy('排序'));
+ D.faqsOf=c=>D.常見問題.filter(r=>r.狀態!='隱藏').filter(r=>c?forCourse(r,c):scope(r).includes('all')).sort(sortBy('排序'));
  D.link=c=>c.代號?`course.html?c=${encodeURIComponent(c.代號)}`:`course.html?n=${encodeURIComponent(c.名稱)}`;
  /* 成人班各時段有自己的網址：&k=週三下午班 */
  D.classLink=(c,k)=>`${D.link(c)}&k=${encodeURIComponent(k.name)}`;

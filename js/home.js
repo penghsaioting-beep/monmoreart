@@ -60,8 +60,9 @@ const nx=up.find(x=>x.next);if(nx){const n=document.getElementById('next');n.hid
 
 /* 6. 作品與課程紀錄：依「素材」分頁的分類篩選 */
 const gal=document.getElementById('gal'),gf=document.getElementById('galFilter');
+const gk=r=>MO.num(r.排序)??(r.日期?-1:999);
 const assets=D.素材.filter(r=>r.狀態!='隱藏'&&safePath(r.路徑)&&(/\.(jpe?g|png|webp|gif)$/i.test(r.路徑)||/^https:\/\/lh3\.googleusercontent\.com\/d\//.test(r.路徑)))
- .sort(MO.sortBy('排序')).sort((a,b)=>(b.日期||'').localeCompare(a.日期||''));   /* 有日期的紀錄排前面，新的在先 */
+ .sort((a,b)=>gk(a)-gk(b)||(b.日期||'').localeCompare(a.日期||''));   /* 新發布的還沒有排序，排最前面，日期新的在先；其他照老師排的順序 */
 const CATS=['老師作品','學員作品','課程紀錄'];
 function renderGal(cat){gal.textContent='';assets.filter(r=>!cat||r.分類==cat).forEach(r=>{
  const img=el('img');img.src=safePath(r.路徑);img.alt=r.說明||'';img.loading='lazy';
