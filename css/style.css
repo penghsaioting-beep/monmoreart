@@ -172,8 +172,10 @@ h3{font-size:19px;margin:16px 0 4px}
 .pick .price b{font-size:22px}
 .card .pick .btn.sm{margin:0;align-self:center;min-height:40px;padding:0 18px;flex:none}
 .price{margin-top:8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.seat{display:block;margin-top:6px;font-size:13px;font-weight:500;letter-spacing:.06em;color:var(--gold-text)}
-.card .body>.seat{margin-top:12px}
+.st{font-size:13px;font-weight:500;letter-spacing:.06em;color:var(--gold-text)}
+.st.off{color:var(--mute)}
+.slist .st{margin-top:6px}
+.waitnote{margin-top:16px;font-size:14px;color:var(--mute)}
 .price b{font-family:var(--en);font-weight:600;font-size:30px;font-variant-numeric:lining-nums;color:var(--ink);line-height:1}
 .price span{font-size:13px;color:var(--gold-text)}
 .price s{font-size:13px;color:var(--mute)}
