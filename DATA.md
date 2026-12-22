@@ -1,6 +1,6 @@
 # MO 官方網站｜頁面與資料說明
 
-正式網址：https://penghsaioting-beep.github.io/monmoreart/。系統串接與使用流程見 [SYSTEM.md](SYSTEM.md)。
+正式網址：https://penghsaioting-beep.github.io/monmoreart/。網站運作方式見 [SYSTEM.md](SYSTEM.md)。
 
 視覺沿用寫生網站（顏色、字體、郵票框、相片框都一樣），內容支援多種課程。
 
