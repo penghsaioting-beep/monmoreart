@@ -34,7 +34,7 @@ async function load(){
  return FALLBACK}
 /* 一個課程一張卡：「活動名稱」相同的未來場次合成一張，卡片內列出可選日期 */
 const ZH=['','一','兩','三','四','五','六','七','八','九','十'];
-const status=s=>s.狀態||'報名中';
+const status=s=>({招生中:'報名中',已開班:'報名中',登記候補:'已額滿'}[s.狀態]||s.狀態||'報名中');   /* 場次表改用新的三種狀態，換成這頁認得的文字 */
 function signup(s,small){const st=status(s),b=el('a','btn '+(small?'sm ':'')+'gold');const link=safeUrl(s.報名連結);
  if(st=='報名中'){if(link){b.href=link;b.textContent=small?'報名':'填寫報名表單'}else{b.href=IG;b.textContent=small?'IG 報名':'IG 私訊報名'}b.target='_blank';b.rel='noopener'}
  else if(st=='已額滿'&&link){b.className='btn '+(small?'sm ':'')+'wait';b.href=link;b.textContent=small?'登記候補':'額滿・登記候補';b.target='_blank';b.rel='noopener'}
