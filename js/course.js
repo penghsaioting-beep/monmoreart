@@ -1,6 +1,6 @@
 /* MO 網站｜課程頁：依課程類型的「模板」產生頁面
    private＝家教課、program＝成人繪畫班、workshop＝工作坊（戶外與室內共用）
-   網址：course.html?c=課程代號｜?t=類型代號（列出該類型課程）｜?n=活動名稱（沒有課程代號的場次） */
+   網址：course.html?c=課程代號（成人班可加 &k=時段名稱）｜?t=類型代號（列出該類型課程）｜?n=活動名稱（沒有課程代號的場次） */
 (async()=>{
 const {el,dateTxt,status,OPEN,signupBtn,priceEl,seatEl,rich,lines,safeUrl,safePath,num,money,TODAY}=MO;
 const D=await MO.load();const B=D.brand;MO.applyBrand(B);
@@ -19,14 +19,26 @@ function heroOf(c,t,ctaHref,ctaText){const h=el('header','band hero phero');cons
  const L=el('div');const cr=el('p','crumb');const a0=el('a','','課程類型');a0.href='index.html#types';cr.append(a0);
  if(t){cr.append(' / ');const a1=el('a','',t.名稱);a1.href=`course.html?t=${encodeURIComponent(t.代號)}`;cr.append(a1)}L.append(cr);
  if(t&&t.英文)L.append(el('p','en tag',t.英文));L.append(el('h1','',c.名稱));
- if(c.簡介)L.append(el('p','sub',c.簡介));else if(t&&t.簡介)L.append(el('p','sub',t.簡介));
+ if((c.簡介||'').trim())L.append(el('p','sub',c.簡介));else if(t&&t.簡介)L.append(el('p','sub',t.簡介));
  const f=el('div','facts');[c.上課方式,c.時長,c.人數].filter(Boolean).forEach(x=>f.append(el('span','',x)));if(f.children.length)L.append(f);
  if(ctaHref){const cta=el('div','cta');const b=el('a','btn gold',ctaText);b.href=ctaHref;cta.append(b);L.append(cta)}
  i.append(L);const img=safePath(c.封面圖)||(t&&safePath(t.圖片));if(img){const s=el('div','shot cover');const im=el('img');im.src=img;im.alt='';s.append(im);i.append(s)}
  document.title=`${c.名稱}｜${B.品牌名稱||'MO'}`}
-function plansBox(c,plans){const g=el('div','plans');plans.forEach(p=>{const d=el('div','plan');d.append(el('h3','',p.方案));if(p.說明)d.append(rich(p.說明));
+/* 報名方案的日期（成人班選好時段後才顯示）：單期列出還沒開始的各期，三期同報列出全部三期；停課日寫在該期後面 */
+function planDates(k,p){const all=/^三期/.test(p.方案);if(!k||(!all&&p.方案!='單期'))return null;
+ const ts=all?k.terms:k.terms.filter(t=>t.from>=TODAY);if(!ts.length)return null;const ul=el('ul','pdates');
+ const row=(n,d,off)=>{const li=el('li');li.append(el('span','n',n),el('span','',d));if(off)li.append(el('span','off',off));ul.append(li)};
+ ts.forEach(t=>row(t.name,`${t.fromTxt}–${t.to}`,t.off&&`（${t.off}）`));
+ return ul}
+/* 把選好的時段帶進成人班表單的「上課班級」；選項文字若對不上，表單只是不預選，不影響報名 */
+const CLASS_ENTRY='entry.2054362357';
+const withClass=(url,k)=>{const u=safeUrl(url);if(!u||!k||!/docs\.google\.com\/forms/.test(u))return url;const x=new URL(u);x.searchParams.set('usp','pp_url');x.searchParams.set(CLASS_ENTRY,`${k.name}｜${k.time}`);return x.href};
+function plansBox(c,plans,k,pick){const g=el('div','plans'+(plans.length==3?' three':''));plans.forEach(p=>{const d=el('div','plan');d.append(el('h3','',p.方案));if(p.說明)d.append(rich(p.說明));const pd=planDates(k,p);if(pd)d.append(pd);
   const pr=num(p.價格);const pe=el('div','price');if(pr){pe.append(el('b','',money(pr)));if(p.單位)pe.append(el('span','',p.單位))}else pe.append(el('span','ask','費用請洽詢'));d.append(pe);
-  d.append(signupBtn({...p,報名連結:p.報名連結||c.報名連結},B));g.append(d)});return g}
+  if(pick){const b=el('a','btn ink','先選擇時段');b.href='#plans';d.append(b)}else d.append(signupBtn({...p,報名連結:withClass(p.報名連結||c.報名連結,k)},B));g.append(d)});return g}
+/* 時段切換：每個時段一個連結 */
+function slotNav(c,ks,cur){const n=el('nav','slots');n.setAttribute('aria-label','上課時段');ks.forEach(k=>{const a=el('a');a.href=D.classLink(c,k)+'#plans';if(k===cur)a.setAttribute('aria-current','true');
+  a.append(el('b','',k.name.replace(/班$/,'')),el('span','',k.time),el('span','',k.place));n.append(a)});return n}
 function sessionsBox(ss,all){const box=el('div','sbox');if(!ss.length){box.append(el('p','empty','目前沒有開放報名的場次，新場次確定後會公布在這裡。'));return box}
  const ul=el('ul','slist');ss.forEach(x=>{const li=el('li');li.id=x.iso;const w=el('div','w');w.append(el('span','dd',dateTxt(x.d)));
   const th=(x.活動名稱||'').trim();if(th&&x.course&&th!=x.course.名稱)w.append(el('span','th',th));
@@ -66,17 +78,23 @@ function privateLesson(c,t){const plans=D.plansOf(c);heroOf(c,t,'#plans','方案
  rulesAndFaq(c)}
 
 /* ---------- 模板：成人繪畫班 ---------- */
-function program(c,t){const plans=D.plansOf(c),themes=D.themesOf(c),all=D.sessionsOf(c),ss=all.filter(s=>s.d>=TODAY);
- heroOf(c,t,'#plans','報名方案');
- const i=band('info');const g=el('div','detail');i.append(g);const L=el('div','main'),R=el('aside');g.append(L,R);
- L.append(block('開課日期與時段',c.課程規劃?rich(c.課程規劃):tbd()));
- if(themes.length){const ol=el('ol','themes');themes.forEach((x,k)=>{const li=el('li');li.append(el('span','no',x.序||String(k+1).padStart(2,'0')));
+function program(c,t){const plans=D.plansOf(c),themes=D.themesOf(c),ss=D.sessionsOf(c).filter(s=>s.d>=TODAY);
+ const ks=D.classesOf(c),k=ks.find(x=>x.name==P.get('k'))||(ks.length==1?ks[0]:null),pick=ks.length>1&&!k;
+ /* 選好時段：標題、時間、地點只顯示這一班；還沒選：先請學員選時段 */
+ if(k)heroOf({...c,名稱:`${c.名稱}｜${k.name.replace(/班$/,'')}`,簡介:' ',上課方式:k.time,時長:k.place},t,'#plans','查看日期與報名');
+ else heroOf(c,t,'#plans',pick?'選擇上課時段':'報名方案');
+ const j=band('','plans');
+ if(ks.length>1){head(j,'Schedule',pick?'選擇上課時段':'上課時段');j.append(slotNav(c,ks,k));const h=el('h3','subhead','報名方案');j.append(h)}
+ else head(j,'Registration','報名方案','可以報名單堂、單期或三期。');
+ j.append(plans.length?plansBox(c,plans,k,pick):tbd());
+ const i=band('info');
+ if(!ks.length&&c.課程規劃)i.append(block('開課日期與時段',rich(c.課程規劃)));
+ if(themes.length){const ol=el('ol','themes');themes.forEach((x,n)=>{const li=el('li');li.append(el('span','no',x.序||String(n+1).padStart(2,'0')));
    const w=el('div');w.append(el('h4','',x.主題));const sub=[x.日期,x.時間].filter(Boolean).join('｜');if(sub)w.append(el('p','tt',sub));if(x.內容)w.append(rich(x.內容));
    const st=status(x);if(safeUrl(x.單一主題報名連結)&&OPEN(st))w.append(signupBtn({狀態:st,報名連結:x.單一主題報名連結},B,{small:true,label:'報名這個主題'}));
-   li.append(w);ol.append(li)});L.append(block('課程主題',ol))}
- if(ss.length)L.append(block('上課日期',sessionsBox(ss)));
- const box=info([['適合對象',c.適合對象],['上課方式',c.上課方式],['時長',c.時長],['人數',c.人數],['地點',c.地點],['費用',c.費用說明],['課程材料',c.材料],['自備用具',c.自備用具],['注意事項',c.注意事項]]);if(box)R.append(box);
- const j=band('','plans');head(j,'Registration','報名方案','可以報名單堂、單期或三期。');j.append(plans.length?plansBox(c,plans):tbd());
+   li.append(w);ol.append(li)});i.append(block('課程主題',ol))}
+ if(ss.length)i.append(block('上課日期',sessionsBox(ss)));
+ const box=info([['適合對象',c.適合對象],['上課方式',c.上課方式],['上課時間',k&&`${k.time}（${c.時長}）`],['時長',!k&&c.時長],['人數',c.人數],['地點',k&&k.addr||c.地點],['課程材料',c.材料],['自備用具',c.自備用具],['注意事項',c.注意事項]]);if(box)i.append(box);
  rulesAndFaq(c)}
 
 /* ---------- 類型頁：列出該類型的課程 ---------- */
@@ -100,5 +118,5 @@ else if(P.get('t')&&D.type(P.get('t'))){const t=D.type(P.get('t'));let cs=D.cour
  if(t.代號=='workshop')cs=cs.filter(x=>D.sessionsOf(x).some(s=>s.d>=TODAY));
  if(cs.length==1)render(cs[0]);else typePage(t,cs)}
 else{const i=band();i.append(el('p','empty','找不到這個課程，可能已經結束或改名了。'));const a=el('a','btn ink','回到首頁看所有課程');a.href='index.html#upcoming';const d=el('div','cta');d.append(a);i.append(d)}
-if(location.hash.length>1){const tg=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(tg)tg.scrollIntoView()}
+if(location.hash.length>1){const tg=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(tg)tg.scrollIntoView({behavior:'instant'})}
 })();

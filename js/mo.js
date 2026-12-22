@@ -114,6 +114,20 @@ async function load(){
  D.titleOf=(c,ss)=>c.類型=='indoor'&&ss.length?([...new Set(ss.map(s=>(s.活動名稱||'').trim()).filter(Boolean))].join('、')||c.名稱):c.名稱;
  /* 開課標題統一為「類型｜細節」。只影響顯示，試算表的活動名稱不用改（工作坊表單靠它對應場次） */
  D.headOf=(c,ss)=>{const n=D.titleOf(c,ss);return c.類型=='indoor'?`室內工作坊｜${n}`:`寫生工作坊｜${n.replace(/寫生$/,'')||n}`};
+ /* 從「課程規劃」讀出各班與各期日期（首頁開課卡片、報名方案的日期共用） */
+ /* 「2/24」沒有寫年份：離今天超過 120 天以前的，視為明年 */
+ const near=t=>{const m=t.match(/(\d{1,2})\/(\d{1,2})/);if(!m)return null;let d=new Date(TODAY.getFullYear(),m[1]-1,+m[2]);
+  if(TODAY-d>120*864e5)d=new Date(TODAY.getFullYear()+1,m[1]-1,+m[2]);return d};
+ D.classesOf=c=>{const out=[];let group=[],open=false;
+  String(c.課程規劃||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(l=>{
+   const h=l.match(/^\*\*(.+?)｜(.+?)\*\*$/);
+   if(h){if(!open)group=[];open=true;const k={name:h[1].trim(),time:h[2].trim(),terms:[]};group.push(k);out.push(k);return}
+   open=false;[...l.matchAll(/(第[一二三四五六七八九十]+期)\s*(\d{1,2}\/\d{1,2})[–\-～~](\d{1,2}\/\d{1,2})(?:（([^）]*停課)）)?/g)].forEach(m=>{
+    const from=near(m[2]);if(from)group.forEach(k=>k.terms.push({name:m[1],from,fromTxt:m[2],to:m[3],off:m[4]||''}))})});
+  const places=String(c.地點||'').split(/\n+/);
+  out.forEach(k=>{const l=places.find(x=>x.split('：')[0].includes(k.name));k.addr=l?l.split('：').slice(1).join('：').trim():'';k.place=k.addr.split('（')[0].trim();
+   k.next=k.terms.filter(t=>t.from>=TODAY).sort((a,b)=>a.from-b.from)[0]});
+  return out};
  D.plansOf=c=>D.報名方案.filter(p=>p.課程代號&&p.課程代號==c.代號&&status(p)!='隱藏').sort(sortBy('排序'));
  D.themesOf=c=>D.課程主題.filter(p=>p.課程代號&&p.課程代號==c.代號).sort(sortBy('排序'));
  /* 適用：all＝全部；也可填類型代號或課程代號，多個用逗號分開 */
@@ -122,6 +136,8 @@ async function load(){
  D.policiesOf=c=>D.課程規範.filter(r=>scope(r).includes('all')||forCourse(r,c)).sort(sortBy('排序'));
  D.faqsOf=c=>D.常見問題.filter(r=>c?forCourse(r,c):scope(r).includes('all')).sort(sortBy('排序'));
  D.link=c=>c.代號?`course.html?c=${encodeURIComponent(c.代號)}`:`course.html?n=${encodeURIComponent(c.名稱)}`;
+ /* 成人班各時段有自己的網址：&k=週三下午班 */
+ D.classLink=(c,k)=>`${D.link(c)}&k=${encodeURIComponent(k.name)}`;
  return D}
 
 /* 品牌文字：HTML 裡 data-brand="欄位" 的元素用試算表內容取代（空白就保留原文字） */
