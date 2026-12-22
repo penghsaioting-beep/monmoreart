@@ -20,7 +20,6 @@ D.types.forEach(t=>{const a=el('a','tcard');a.href=`course.html?t=${encodeURICom
    成人繪畫班：從「課程」分頁的課程規劃讀出各班與各期日期，每班一張卡，顯示下一個開課的期別
    家教課：沒有固定日期，排在最後 */
 const up=[];
-const planTxt=(p,first)=>first?`${p.單位||''}（${p.方案}）`:`${p.方案} ${money(MO.num(p.價格))}${p.單位||''}`;
 /* 「2/24」沒有寫年份：離今天超過 120 天以前的，視為明年 */
 const near=t=>{const m=t.match(/(\d{1,2})\/(\d{1,2})/);if(!m)return null;let d=new Date(TODAY.getFullYear(),m[1]-1,+m[2]);
  if(TODAY-d>120*864e5)d=new Date(TODAY.getFullYear()+1,m[1]-1,+m[2]);return d};
@@ -36,9 +35,9 @@ function classesOf(c){const out=[];let group=[],open=false;
  return out.filter(k=>k.next)}
 D.courses.forEach(c=>{const ss=D.sessionsOf(c).filter(s=>s.d>=TODAY);
  const own=(c.狀態||'').trim();const tpl=(D.type(c.類型)||{}).模板;const shown=!['已截止','已取消','延期'].includes(own);
- if(!ss.length&&shown&&tpl=='program'){const ks=classesOf(c);if(ks.length){const ps=D.plansOf(c);const main=ps.find(p=>p.方案=='單期')||ps[0],one=ps.find(p=>p.方案=='單堂');
+ if(!ss.length&&shown&&tpl=='program'){const ks=classesOf(c);if(ks.length){const ps=D.plansOf(c);const main=ps.find(p=>p.方案=='單期')||ps[0];
   ks.forEach(k=>up.push({c,ss:[],next:k.next.from,title:`${c.名稱}｜${k.name.replace(/班$/,'')}`,tag:own||'報名中',when:`${k.next.name}　${dateTxt(k.next.from)}– ${k.next.to}`,
-   where:[k.time,k.place].filter(Boolean).join('｜'),plans:[main,one!==main&&one].filter(Boolean)}));return}}
+   where:[k.time,k.place].filter(Boolean).join('｜'),plans:[main].filter(Boolean)}));return}}
  if(!ss.length&&shown&&tpl=='private'){up.push({c,ss:[],next:null,title:`${(D.type(c.類型)||{}).名稱||c.名稱}｜客製化時間與內容`,tag:own||'報名中',when:'上課時間與老師約定',
    where:[c.上課方式,c.時長].filter(Boolean).join('｜'),plans:D.plansOf(c)});return}
  if(ss.length)up.push({c,ss,next:ss[0].d});
@@ -50,11 +49,12 @@ function card(x){const {c,ss}=x;const a=el('a','ucard');a.href=D.link(c);a.datas
  const top=el('div','utop');top.append(el('span','tag2'+(OPEN(st)?'':' off'),st));a.append(top);
  a.append(el('h3','',x.title||D.headOf(c,ss)));
  if(x.when){top.lastChild.textContent=x.tag;top.lastChild.className='tag2';a.append(el('p','udates',x.when));if(x.where)a.append(el('p','m',x.where));
-  if(x.plans.length){const pe=el('div','price');pe.append(el('b','',money(MO.num(x.plans[0].價格))));x.plans.forEach((p,i)=>pe.append(el('span','',planTxt(p,!i))));a.append(pe)}}
+  if(x.plans.length){const pe=el('div','price');pe.append(el('b','',money(MO.num(x.plans[0].價格))));pe.append(el('span','',x.plans[0].單位||''));a.append(pe)}}
  else if(ss.length){a.append(el('p','udates',ss.slice(0,4).map(s=>dateTxt(s.d)).join('・')+(ss.length>4?` 等 ${ss.length} 場`:'')));
   const s0=ss[0];const where=[s0.時間,s0.地點].filter(Boolean).join('｜');if(where)a.append(el('p','m',where));
-  const ps=ss.map(curPrice).filter(Boolean);if(ps.length){const lo=Math.min(...ps.map(p=>p.now));const pe=el('div','price');pe.append(el('b','',money(lo)));
-   if(ps.some(p=>p.full))pe.append(el('span','','早鳥價'));if(ss.length>1&&new Set(ps.map(p=>p.now)).size>1)pe.append(el('span','','起'));a.append(pe)}}
+  const ps=ss.map(curPrice).filter(Boolean);if(ps.length){/* 主要價格固定用原價；還有早鳥的場次才加註早鳥價，截止日看課程頁 */
+   const pe=el('div','price');pe.append(el('b','',money(Math.min(...ps.map(p=>p.full||p.now)))));
+   const eb=ps.filter(p=>p.full).map(p=>p.now);if(eb.length)pe.append(el('span','',`早鳥 ${money(Math.min(...eb))}`));a.append(pe)}}
  else if(c.簡介)a.append(el('p','m',c.簡介));
  a.append(el('span','more','查看課程與報名 →'));return a}
 function renderUp(f){list.textContent='';const xs=up.filter(x=>!f||D.kind(x.c.類型)==f);
