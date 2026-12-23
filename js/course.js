@@ -37,8 +37,8 @@ function planDates(k,p){const all=/^三期/.test(p.方案);if(!k||(!all&&p.方�
 /* 把選好的時段帶進成人班表單的「上課班級」；選項文字若對不上，表單只是不預選，不影響報名 */
 const CLASS_ENTRY='entry.2054362357';
 const withClass=(url,k)=>{const u=safeUrl(url);if(!u||!k||!/docs\.google\.com\/forms/.test(u))return url;const x=new URL(u);x.searchParams.set('usp','pp_url');x.searchParams.set(CLASS_ENTRY,`${k.name}｜${k.time}`);return x.href};
-function plansBox(c,plans,k,pick){const g=el('div','plans'+(plans.length==3?' three':plans.length==2?' two':''));plans.forEach(p=>{const d=el('div','plan');d.append(el('h3','',p.方案));if(p.說明)d.append(rich(p.說明));const pd=planDates(k,p);if(pd)d.append(pd);
-  const pr=num(p.價格);const pe=el('div','price');if(pr){pe.append(el('b','',money(pr)));if(p.單位)pe.append(el('span','',p.單位))}else pe.append(el('span','ask','費用請洽詢'));d.append(pe);
+function plansBox(c,plans,k,pick){const g=el('div','plans'+(plans.length==3?' three':plans.length==2?' two':''));plans.forEach(p=>{const d=el('div','plan');const off=(String(p.單位||'').match(/（[^（）]*優惠[^（）]*）/)||[''])[0];const h=el('h3','',p.方案);if(off)h.append(el('span','nb off',off));d.append(h);if(p.說明)d.append(rich(p.說明));const pd=planDates(k,p);if(pd)d.append(pd);
+  const pr=num(p.價格);const pe=el('div','price');if(pr){pe.append(el('b','',money(pr)));const u=String(p.單位||'').replace(off,'').trim();if(u)pe.append(el('span','',u))}else pe.append(el('span','ask','費用請洽詢'));d.append(pe);
   if(pick){const b=el('a','btn ink','先選擇時段');b.href='#plans';d.append(b)}else d.append(signupBtn({...p,報名連結:withClass(p.報名連結||c.報名連結,k)},B));g.append(d)});return g}
 /* 時段切換：每個時段一個連結 */
 function slotNav(c,ks,cur){const n=el('nav','slots');n.setAttribute('aria-label','上課時段');ks.forEach(k=>{const a=el('a');a.href=D.classLink(c,k)+'#plans';if(k===cur)a.setAttribute('aria-current','true');
