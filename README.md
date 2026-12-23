@@ -15,7 +15,7 @@ MOnmoreART 是 MO 老師的繪畫課程網站。這個系統讓學員在手機�
 系統沒有自架伺服器：網站放在 GitHub Pages，報名和管理使用 Google 表單、試算表和 Apps Script。
 
 ```mermaid
-flowchart LR
+flowchart TB
   S([學員]) -->|看課程| W[官方網站]
   W -->|填表| F[Google 表單]
   F -->|報名資料| B[後台程式]

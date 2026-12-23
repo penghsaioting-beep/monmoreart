@@ -33,7 +33,6 @@ flowchart TB
   WS -->|場次狀態| D1[("D1 網站資料")]:::pub
   AD -->|班級狀態、價格| D1
   AD --> D3[("D3 成人班與家教名單")]:::pri
-  AD -->|每週備份| D5[("D5 備份")]:::pri
   ADMIN -->|照片| D4[("D4 網站照片")]:::pub
 
   classDef ext fill:#f3efe6,stroke:#8a7a55,color:#3b3423
@@ -42,7 +41,7 @@ flowchart TB
   classDef mod fill:#e6ebf7,stroke:#4a62a0,color:#1c2747
 ```
 
-藍色是程式模組，綠色是公開資料，橘色是私人資料。箭頭代表操作和寫入方向；管理頁也會把網站文字寫入 D1。網站如何讀取資料見圖 6。
+藍色是程式模組，綠色是公開資料，橘色是私人資料。箭頭代表操作和寫入方向；管理頁也會把網站文字寫入 D1。網站如何讀取資料見圖 6，每週備份（D5）見圖 7。
 
 **表 1　模組與用途**
 
@@ -150,7 +149,7 @@ stateDiagram-v2
 **圖 4　管理頁的寫入流程**
 
 ```mermaid
-flowchart LR
+flowchart TB
   A[按下儲存] --> B{帳號在名單內？}
   B -- 否 --> X[拒絕]
   B -- 是 --> C[取得寫入鎖]
@@ -247,7 +246,7 @@ erDiagram
 **圖 6　網站如何取得內容**
 
 ```mermaid
-flowchart LR
+flowchart TB
   D1[("D1 網站資料")]:::pub -->|開啟網頁時讀取| M1["M1 官方網站"]:::mod
   D4[("D4 網站照片")]:::pub -->|照片網址| M1
   D1 -->|每天複製一次| M6["M6 GitHub Actions"]:::mod
@@ -266,32 +265,25 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  subgraph E["事件"]
-    E1["送出工作坊或成人班表單"]
-    E2["手動修改試算表"]
-    E3["在管理頁儲存"]
-  end
-  subgraph T["時間"]
-    T1["每小時"]
-    T2["每天約 3:20"]
-    T3["每天約 9:00"]
-    T4["每週一"]
-  end
-  subgraph O["開啟頁面"]
-    O1["老師開啟管理頁"]
-  end
-  E1 --> R["寫入名單"]
-  R --> N["通知老師"]
-  R --> SY["重新計算名額<br/>同步表單與網站狀態"]
-  E2 --> SY
-  E3 --> SY
-  T1 --> SY
-  T2 --> U["更新備用資料"]
-  T3 --> M["寄出待處理事項"]
-  T3 --> PV["讀取家教新預約"]
-  O1 --> PV
-  T4 --> K["備份資料、檢查連結"]
+  E1["送出工作坊或成人班表單"]:::ev --> R["寫入名單"]:::job
+  R --> N["通知老師"]:::job
+  R --> SY["計算名額<br/>同步表單與網站"]:::job
+  E2["手動修改試算表"]:::ev --> SY
+  E3["在管理頁儲存"]:::ev --> SY
+  T1["每小時"]:::tm --> SY
+  O1["老師開啟管理頁"]:::op --> PV["讀取家教新預約"]:::job
+  T3["每天約 9:00"]:::tm --> PV
+  T3 --> M["寄出待處理事項"]:::job
+  T2["每天約 3:20"]:::tm --> U["更新備用資料"]:::job
+  T4["每週一"]:::tm --> K["備份資料 D5<br/>檢查連結"]:::job
+
+  classDef ev fill:#f7e3da,stroke:#b9603f,color:#4a2113
+  classDef tm fill:#e6ebf7,stroke:#4a62a0,color:#1c2747
+  classDef op fill:#f3efe6,stroke:#8a7a55,color:#3b3423
+  classDef job fill:#ffffff,stroke:#777777,color:#222222
 ```
+
+橘色是事件，藍色是時間，米色是開啟頁面，白色是執行的工作。
 
 **表 5　自動工作明細**
 
@@ -341,7 +333,7 @@ flowchart LR
 **圖 8　更新方式**
 
 ```mermaid
-flowchart LR
+flowchart TB
   W1[修改並預覽網站] --> W2[更新 ?v= 版本號] --> W3[推送到 main] --> W4[自動發布]
   B1[備份並測試後台] --> B2[更新 M4 或 M5] --> B3[建立程式庫版本] --> B4[更新 M3 並部署]
 ```
