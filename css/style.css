@@ -400,3 +400,8 @@ footer{background:var(--teal-dark);color:color-mix(in srgb,var(--on-dark) 60%,tr
 .empty a{color:var(--teal);text-underline-offset:3px}
 @media(max-width:350px){.logo{font-size:16px;letter-spacing:0}.nav-cta{padding:0 8px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* 聯絡報名：手機上主要按鈕一整排，LINE 和 IG 各半 */
+@media(max-width:600px){.sign .cta{display:grid;grid-template-columns:1fr 1fr;max-width:340px;margin-inline:auto}.sign .cta .gold{grid-column:1/-1}.sign .cta .btn{text-align:center;justify-content:center}}
+/* 首頁說明：一句一段 */
+.hero .sub .sent{display:block}.hero .sub .sent+.sent{margin-top:4px}
