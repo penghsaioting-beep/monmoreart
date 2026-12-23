@@ -77,7 +77,7 @@ const ebEnd=s=>day(s.早鳥截止)||new Date(s.d.getFullYear(),s.d.getMonth(),s.
 function curPrice(s){const full=num(s.原價),eb=num(s.早鳥價);if(!full&&!eb)return null;
  if(eb&&full&&eb<full&&TODAY<=ebEnd(s))return {now:eb,full,until:ebEnd(s)};return {now:full||eb}}
 function priceEl(s){const p=curPrice(s);if(!p)return null;const e=el('div','price');/* 和首頁一致：主要價格是原價，早鳥價寫在後面 */
- e.append(el('b','',money(p.full||p.now)));if(p.full)e.append(el('span','',`早鳥 ${money(p.now)}（${md(p.until)} 前）`));return e}
+ e.append(el('b','',money(p.full||p.now)));if(p.full)e.append(el('span','',`早鳥 ${money(p.now)}（至 ${md(p.until)}）`));return e}
 /* 狀態文字：不顯示報名人數 */
 const statusEl=st=>el('span','st'+(OPEN(st)?'':' off'),st);
 
@@ -172,5 +172,9 @@ function applyBrand(b){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bar.classList.contains('open')){set(false);b.focus()}});
  matchMedia('(min-width:861px)').addEventListener('change',()=>set(false))})();
 
-window.MO={load,el,day,num,money,md,dateTxt,iso,safeUrl,safePath,rich,lines,status,OPEN,signupBtn,priceEl,curPrice,statusEl,applyBrand,TODAY,WD,sortBy};
+/* 引言段落依標點分段：放不下時整句換到下一行，不會把詞拆開。首頁最上方的說明一句一段 */
+function phrase(){document.querySelectorAll('.lead,.hero .sub,.phero .sub,.sign p').forEach(e=>{if(e.children.length)return;
+ const cut=t=>(t.match(/[^，。！？；]+[，。！？；]*/g)||[]).flatMap(x=>x.length>20?x.match(/[^、]+、?/g):[x]),all=e.textContent.trim(),two=e.matches('.hero .sub');if(cut(all).length<2)return;e.textContent='';
+ (two?all.match(/[^。！？]+[。！？]*/g):[all]).forEach(s=>{const box=two?el('span','sent'):e;cut(s.trim()).forEach(x=>box.append(el('span','nb',x)));if(two)e.append(box)})})}
+window.MO={phrase,load,el,day,num,money,md,dateTxt,iso,safeUrl,safePath,rich,lines,status,OPEN,signupBtn,priceEl,curPrice,statusEl,applyBrand,TODAY,WD,sortBy};
 })();

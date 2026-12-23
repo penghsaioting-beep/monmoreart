@@ -58,14 +58,17 @@ const focusOf=(c,ss)=>{const src=c.學習重點||(ss[0]&&ss[0].學習重點)||''
 const same=(ss,k)=>ss.length&&ss.every(x=>(x[k]||'')==(ss[0][k]||''))?ss[0][k]:'';
 
 /* ---------- 模板：工作坊 ---------- */
-function workshop(c,t){const all=D.sessionsOf(c),ss=all.filter(s=>s.d>=TODAY),ps=all.filter(s=>s.d<TODAY).reverse();
+/* 新地點沒有自己的課程介紹時，用同一套基本說明；時長由場次時間算出 */
+const hours=ss=>{const m=String(same(ss,'時間')).match(/(\d{1,2}):(\d{2})\D+(\d{1,2}):(\d{2})/);if(!m)return'';const h=(m[3]*60+ +m[4]-m[1]*60-m[2])/60;return h>0?`${+h.toFixed(1)} 小時`:''};
+const basics=(c,ss)=>c._auto&&c.類型!='indoor'?{適合對象:'無須繪畫基礎，歡迎不同程度的學員參加',上課方式:'戶外寫生・小班教學',時長:hours(ss),材料:'繪畫用紙由老師提供',注意事項:'尚未準備用具，可提前用 LINE 詢問老師租借或購買方式。'}:{};
+function workshop(c,t){const all=D.sessionsOf(c),ss=all.filter(s=>s.d>=TODAY),ps=all.filter(s=>s.d<TODAY).reverse();c={...c,...basics(c,ss.length?ss:all)};
  heroOf({...c,名稱:c.類型=='indoor'&&!ss.length?'室內工作坊':D.headOf(c,ss)},t,ss.length?'#sessions':null,'前往報名');
  const i=band('info','sessions');const g=el('div','detail');i.append(g);const L=el('div','main'),R=el('aside');g.append(L,R);
  const fx=focusOf(c,ss);if(fx)L.append(block(ss.length>1||!ss.length?'學習重點':'本次學習重點',fx));
  const sb=el('div');if(ss.length)sb.append(stepsBox(['選場次','填表並匯款','老師確認']));sb.append(sessionsBox(ss));L.append(block('場次與報名',sb));const pb=pastBox(ps);if(pb)L.append(pb);
  const s0=ss[0]||all[0]||{};const where=el('span');const loc=c.地點||same(ss,'地點'),meet=same(ss,'集合點');
  if(loc||meet){where.append([loc,meet&&`集合：${meet}`].filter(Boolean).join('｜'));const mu=safeUrl(same(ss,'地圖連結'));if(mu){const a=el('a','','地圖');a.href=mu;a.target='_blank';a.rel='noopener';where.append(' ',a)}}
- const box=info([['適合對象',c.適合對象],['上課方式',c.上課方式],['時長',c.時長],['名額',c.人數||(same(ss,'名額')&&`每場 ${same(ss,'名額')} 人`)],['地點',where.childNodes.length?where:''],['費用',c.費用說明],['課程材料',c.材料],['自備用具',c.自備用具||same(ss,'自備物品')],['注意事項',c.注意事項]]);
+ const box=info([['適合對象',c.適合對象],['上課方式',c.上課方式],['時長',c.時長],['名額',c.人數||(same(ss,'名額')&&`每場滿 4 人開班，上限 ${same(ss,'名額')} 人`)],['地點',where.childNodes.length?where:''],['費用',c.費用說明],['課程材料',c.材料],['自備用具',c.自備用具||same(ss,'自備物品')],['注意事項',c.注意事項]]);
  if(box)R.append(box);rulesAndFaq(c)}
 
 /* ---------- 模板：家教課 ---------- */
@@ -77,7 +80,7 @@ function privateLesson(c,t){const plans=D.plansOf(c);heroOf({...c,名稱:`${t.�
  L.append(block('適合對象',c.適合對象?rich(c.適合對象):tbd()));
  const box=info([['上課方式',c.上課方式],['時長',c.時長],['人數',c.人數],['地點',c.地點],['費用',c.費用說明],['課程材料',c.材料],['自備用具',c.自備用具],['注意事項',c.注意事項]]);
  if(box){box.querySelector('h3').textContent='上課規格';R.append(box)}
- const j=band('','plans');head(j,'Plans','報名方案','上課時間由你和老師一起約定。');j.append(stepsBox(['填寫報名表單','LINE 約時間','匯款後保留時段']));
+ const j=band('','plans');head(j,'Plans','報名方案','上課時間由你和老師一起約定。');j.append(stepsBox(['填寫報名表單','LINE 確認時間','匯款並保留時段']));
  if(plans.length)j.append(plansBox(c,plans));else{j.append(tbd());const cta=el('div','cta');cta.append(signupBtn({...c,狀態:c.狀態||'洽詢'},B));j.append(cta)}
  rulesAndFaq(c)}
 
@@ -92,7 +95,7 @@ function program(c,t){const plans=D.plansOf(c),themes=D.themesOf(c),ss=D.session
  else head(j,'Registration','報名方案','可以報名單堂、單期或三期。');
  if(plans.length)j.append(stepsBox(['選時段','填表並匯款','老師確認']));
  j.append(plans.length?plansBox(c,plans,k,pick):tbd());
- if(k&&k.terms.some(t=>t.from>=TODAY&&t.st=='登記候補'))j.append(el('p','waitnote','標示「登記候補」的期別，請私訊 MO 老師登記（LINE ID：ap8532）。'));
+ if(k&&k.terms.some(t=>t.from>=TODAY&&t.st=='登記候補'))j.append(el('p','waitnote','標示「登記候補」的期別，請用官方 LINE 登記（@442kurjs）。'));
  const i=band('info');
  if(!ks.length&&c.課程規劃)i.append(block('開課日期與時段',rich(c.課程規劃)));
  if(themes.length){const ol=el('ol','themes');themes.forEach((x,n)=>{const li=el('li');li.append(el('span','no',x.序||String(n+1).padStart(2,'0')));
@@ -124,5 +127,6 @@ else if(P.get('t')&&D.type(P.get('t'))){const t=D.type(P.get('t'));let cs=D.cour
  if(t.代號=='workshop')cs=cs.filter(x=>D.sessionsOf(x).some(s=>s.d>=TODAY));
  if(cs.length==1)render(cs[0]);else typePage(t,cs)}
 else{const i=band();i.append(el('p','empty','找不到這個課程，可能已經結束或改名了。'));const a=el('a','btn ink','回到首頁看所有課程');a.href='index.html#upcoming';const d=el('div','cta');d.append(a);i.append(d)}
+MO.phrase();
 if(location.hash.length>1){const tg=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(tg)tg.scrollIntoView({behavior:'instant'})}
 })();

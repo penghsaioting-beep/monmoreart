@@ -40,9 +40,10 @@ function card(x){const {c,ss}=x;const a=el('a','ucard');a.href=x.link||D.link(c)
   if(x.plans.length){const pe=el('div','price');pe.append(el('b','',money(MO.num(x.plans[0].價格))));pe.append(el('span','',x.plans[0].單位||''));a.append(pe)}}
  else if(ss.length){a.append(el('p','udates',ss.slice(0,4).map(s=>dateTxt(s.d)).join('・')+(ss.length>4?` 等 ${ss.length} 場`:'')));
   const s0=ss[0];const where=[s0.時間,s0.地點].filter(Boolean).join('｜');if(where)a.append(el('p','m',where));
-  const ps=ss.map(curPrice).filter(Boolean);if(ps.length){/* 主要價格固定用原價；還有早鳥的場次才加註早鳥價，截止日看課程頁 */
+  const ps=ss.map(curPrice).filter(Boolean);if(ps.length){/* 主要價格固定用原價；還有早鳥的場次才加註早鳥價和截止日；只有部分場次有早鳥時，寫明是哪一場 */
    const pe=el('div','price');pe.append(el('b','',money(Math.min(...ps.map(p=>p.full||p.now)))));
-   const eb=ps.filter(p=>p.full).map(p=>p.now);if(eb.length)pe.append(el('span','',`早鳥 ${money(Math.min(...eb))}`));a.append(pe)}}
+   const eb=ss.map(s=>({s,p:curPrice(s)})).filter(x=>x.p&&x.p.full);if(eb.length){const e0=eb[0],end=x=>MO.md(x.p.until),one=eb.every(x=>x.p.now==e0.p.now&&end(x)==end(e0)),all=eb.length==ps.length;
+    pe.append(el('span','',`${all?'':eb.map(x=>MO.md(x.s.d)).join('、')+' 場'}早鳥 ${money(Math.min(...eb.map(x=>x.p.now)))}${one?`（至 ${end(e0)}）`:''}`))}a.append(pe)}}
  else if(c.簡介)a.append(el('p','m',c.簡介));
  a.append(el('span','more','查看課程與報名 →'));return a}
 function renderUp(f){list.textContent='';const xs=up.filter(x=>!f||D.kind(x.c.類型)==f);
@@ -89,6 +90,7 @@ const fl=document.getElementById('faqList');D.faqsOf(null).forEach(q=>{const d=e
 if(!fl.children.length)document.getElementById('faq').hidden=true;
 
 if(location.hash.length>1){const tg=document.getElementById(location.hash.slice(1));if(tg)tg.scrollIntoView()}
+MO.phrase();
 })();
 
 /* 一幅畫的誕生：捲到畫面內才播放；系統設定「減少動態效果」時只顯示完成圖 */
