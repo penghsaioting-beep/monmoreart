@@ -52,7 +52,7 @@ function sessionsBox(ss,all){const box=el('div','sbox');if(!ss.length){box.appen
 function pastBox(ps){if(!ps.length)return null;const d=el('details','past');d.append(el('summary','',`過往場次（${ps.length}）`));const ul=el('ul');
  ps.forEach(s=>{const th=(s.活動名稱||'').trim();ul.append(el('li','',`${s.iso.replace(/-/g,'/')}${th&&s.course&&th!=s.course.名稱?'　'+th:''}${s.地點?'｜'+s.地點:''}`))});d.append(ul);return d}
 function rulesAndFaq(c){const pol=D.policiesOf(c),fq=D.faqsOf(c);if(!pol.length&&!fq.length)return;
- const i=band('','rules');if(pol.length){head(i,'Notes','上課規範');const f=el('div','faq');pol.forEach((r,k)=>{const d=el('details');if(k<2)d.open=true;d.append(el('summary','',r.標題),rich(r.內容));f.append(d)});i.append(f)}
+ const i=band('','rules');if(pol.length){head(i,'Notes','上課規範');const f=el('div','faq');pol.forEach(r=>{const d=el('details');d.append(el('summary','',r.標題),rich(r.內容));f.append(d)});i.append(f)}
  if(fq.length){const w=el('div');w.style.marginTop=pol.length?'48px':'0';head(w,'FAQ','常見問題');const f=el('div','faq');fq.forEach(q=>{const d=el('details');d.append(el('summary','',q.問題),rich(q.回答));f.append(d)});w.append(f);i.append(w)}}
 const focusOf=(c,ss)=>{const src=c.學習重點||(ss[0]&&ss[0].學習重點)||'';const xs=lines(src);if(!xs.length)return null;const ul=el('ul','dots');xs.forEach(x=>ul.append(el('li','',x)));return ul};
 const same=(ss,k)=>ss.length&&ss.every(x=>(x[k]||'')==(ss[0][k]||''))?ss[0][k]:'';

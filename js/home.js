@@ -24,15 +24,20 @@ const classesOf=c=>D.classesOf(c).filter(k=>k.next);
 D.courses.forEach(c=>{const ss=D.sessionsOf(c).filter(s=>s.d>=TODAY);
  const own=c.狀態?status(c):'';const tpl=(D.type(c.類型)||{}).模板;const shown=!['已截止','已取消','延期'].includes(own);
  if(!ss.length&&shown&&tpl=='program'){const ks=classesOf(c);if(ks.length){const ps=D.plansOf(c);const main=ps.find(p=>p.方案=='單期')||ps[0];
-  ks.forEach(k=>up.push({c,ss:[],link:D.classLink(c,k),next:k.next.from,title:`${c.名稱}｜${k.name.replace(/班$/,'')}`,tag:!own||OPEN(own)?k.next.st:own,when:`${k.next.name}　${dateTxt(k.next.from)}– ${k.next.to}`,
-   where:[k.time,k.place].filter(Boolean).join('｜'),plans:[main].filter(Boolean)}));return}}
+  ks.sort((a,b)=>a.next.from-b.next.from);up.push({c,ss:[],slots:ks.map(k=>({k,link:D.classLink(c,k),st:!own||OPEN(own)?k.next.st:own})),link:D.classLink(c,ks[0]),next:ks[0].next.from,nextTitle:`${c.名稱}｜${ks[0].name.replace(/班$/,'')}`,title:c.名稱,plans:[main].filter(Boolean)});return}}
  if(!ss.length&&shown&&tpl=='private'){up.push({c,ss:[],next:null,title:`${(D.type(c.類型)||{}).名稱||c.名稱}｜客製化時間與內容`,tag:own||'招生中',when:'上課時間與老師約定',
    where:[c.上課方式,c.時長].filter(Boolean).join('｜'),plans:D.plansOf(c)});return}
  if(ss.length)up.push({c,ss,next:ss[0].d});
  else if(OPEN(own)||own=='即將開放')up.push({c,ss:[],next:null})});
 up.sort((a,b)=>(a.next||9e15)-(b.next||9e15));
 const list=document.getElementById('upList'),flt=document.getElementById('upFilter');
-function card(x){const {c,ss}=x;const a=el('a','ucard');a.href=x.link||D.link(c);a.dataset.type=D.kind(c.類型);
+/* 成人班：一張卡列出所有時段，點時段直接進入該班的報名方案 */
+function slotCard(x){const a=el('div','ucard');const sts=[...new Set(x.slots.map(s=>s.st))],one=sts.length==1;
+ if(one){const top=el('div','utop');top.append(el('span','tag2'+(OPEN(sts[0])?'':' off'),sts[0]));a.append(top)}
+ a.append(el('h3','',x.title));if(x.plans.length){const pe=el('div','price');pe.append(el('b','',money(MO.num(x.plans[0].價格))),el('span','',x.plans[0].單位||''));a.append(pe)}
+ const ul=el('ul','uslots');x.slots.forEach(({k,link,st})=>{const li=el('li'),b=el('a');b.href=link;const w=el('span');w.append(el('b','',`${k.name.replace(/班$/,'')} ${k.time}`),el('span','m',[`${k.next.name} ${dateTxt(k.next.from)}起`,k.place].filter(Boolean).join('｜')));b.append(w);
+  if(!one)b.append(el('span','tag2'+(OPEN(st)?'':' off'),st));const go=el('span','go','→');go.setAttribute('aria-hidden','true');b.append(go);li.append(b);ul.append(li)});a.append(ul);return a}
+function card(x){if(x.slots)return slotCard(x);const {c,ss}=x;const a=el('a','ucard');a.href=x.link||D.link(c);a.dataset.type=D.kind(c.類型);
  const sts=ss.map(status);const st=ss.length?(sts.find(OPEN)||sts[0]):status(c);
  const top=el('div','utop');top.append(el('span','tag2'+(OPEN(st)?'':' off'),st));a.append(top);
  a.append(el('h3','',x.title||D.headOf(c,ss)));
@@ -57,7 +62,7 @@ if(D.types.length>1){flt.hidden=false;const mk=(v,l)=>{const b=el('button','chip
 renderUp('');
 /* hero 下一堂課 */
 const nx=up.find(x=>x.next);if(nx){const n=document.getElementById('next');n.hidden=false;n.append('下一堂課　');
- const a=el('a','',`${dateTxt(nx.next)}${nx.title||D.headOf(nx.c,nx.ss.slice(0,1))}`);a.href=nx.link||D.link(nx.c);n.append(a)}
+ const a=el('a','',`${dateTxt(nx.next)}${nx.nextTitle||nx.title||D.headOf(nx.c,nx.ss.slice(0,1))}`);a.href=nx.link||D.link(nx.c);n.append(a)}
 
 /* 6. 作品與課程紀錄：依「素材」分頁的分類篩選 */
 const gal=document.getElementById('gal'),gf=document.getElementById('galFilter');

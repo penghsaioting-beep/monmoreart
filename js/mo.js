@@ -173,7 +173,7 @@ function applyBrand(b){
  matchMedia('(min-width:861px)').addEventListener('change',()=>set(false))})();
 
 /* 引言段落依標點分段：放不下時整句換到下一行，不會把詞拆開。首頁最上方的說明一句一段 */
-function phrase(){document.querySelectorAll('.lead,.hero .sub,.phero .sub,.sign p').forEach(e=>{if(e.children.length)return;
+function phrase(){document.querySelectorAll('.lead,.hero .sub,.phero .sub,.sign p,.how h3').forEach(e=>{if(e.children.length)return;
  const cut=t=>(t.match(/[^，。！？；]+[，。！？；]*/g)||[]).flatMap(x=>x.length>20?x.match(/[^、]+、?/g):[x]),all=e.textContent.trim(),two=e.matches('.hero .sub');if(cut(all).length<2)return;e.textContent='';
  (two?all.match(/[^。！？]+[。！？]*/g):[all]).forEach(s=>{const box=two?el('span','sent'):e;cut(s.trim()).forEach(x=>box.append(el('span','nb',x)));if(two)e.append(box)})})}
 window.MO={phrase,load,el,day,num,money,md,dateTxt,iso,safeUrl,safePath,rich,lines,status,OPEN,signupBtn,priceEl,curPrice,statusEl,applyBrand,TODAY,WD,sortBy};
