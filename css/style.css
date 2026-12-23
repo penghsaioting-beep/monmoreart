@@ -405,3 +405,20 @@ footer{background:var(--teal-dark);color:color-mix(in srgb,var(--on-dark) 60%,tr
 @media(max-width:600px){.sign .cta{display:grid;grid-template-columns:1fr 1fr;max-width:340px;margin-inline:auto}.sign .cta .gold{grid-column:1/-1}.sign .cta .btn{text-align:center;justify-content:center}}
 /* 首頁說明：一句一段 */
 .hero .sub .sent{display:block}.hero .sub .sent+.sent{margin-top:4px}
+
+/* 成人班一張卡列出各時段 */
+.uslots{list-style:none;margin:8px 0 0;padding:0}
+.uslots li{border-top:1px solid var(--line)}
+.uslots a{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 0;text-decoration:none;color:inherit}
+.uslots a>span:first-child{flex:1;min-width:0}.uslots b,.uslots .m{display:block}.uslots b{font-weight:600}
+.uslots .go{color:var(--gold-text)}.uslots a:hover b{text-decoration:underline}
+/* 手機：教學特色改成左圖右文，繪製過程改成兩欄 */
+@media(max-width:860px){
+  .how{gap:22px}
+  .how>div{display:grid;grid-template-columns:116px minmax(0,1fr);column-gap:16px;align-content:start}
+  .how .ph{grid-row:1/4;align-self:start}.how .ph img{aspect-ratio:1;height:auto;width:100%;object-fit:cover}
+  .how .no{margin-top:0;font-size:18px;line-height:1.2}.how h3{font-size:18px}.how p{font-size:14px;margin-top:4px}
+  .birth{margin-top:32px;padding-top:28px;grid-template-columns:130px minmax(0,1fr);gap:18px;align-items:start}
+  .birth>.st{max-width:none;justify-self:stretch}.birth ol{margin-top:10px}.birth li{padding:5px 0;font-size:14px;gap:8px}.birth li::before{font-size:16px;min-width:20px}
+  .birth h3{font-size:20px}.birth-txt>p{font-size:14px;margin-top:4px}
+}
